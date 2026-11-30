@@ -152,6 +152,13 @@ footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
 .avt{font-size:24px;margin-top:22px}.avail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}.avail div{background:#ffffff1f;border:1px solid #ffffff40;border-radius:12px;padding:10px 14px}.avail dt{font-weight:700;font-size:14px;color:#ffd9cc;text-transform:uppercase;letter-spacing:.04em}.avail dd{margin:2px 0 0;line-height:1.35}
 .post .pt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;line-clamp:9;overflow:hidden}
 .sndbtn{min-width:44px}
+.stage[data-tod=day]{color-scheme:light}.stage[data-tod=night]{color-scheme:dark}
+.stage[data-tod=day] #sun{fill:#ffd36b;opacity:.95}.stage[data-tod=day] #stars{display:none}
+.stage[data-tod=night] #sun{fill:#f4f1e6;opacity:.9}.stage[data-tod=night] #moonshade{opacity:1}
+.todbtn{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#0b1f27b3;color:#fff;font-size:20px;cursor:pointer;z-index:3}
+.todbtn:hover,.todbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stage.playing .todbtn{display:none}
+
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);max-width:min(92vw,520px);background:#0b1f27;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px #0006;opacity:0;pointer-events:none;transition:.25s;z-index:50;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
 .stage.playing .gbtns{top:58px;bottom:auto;justify-content:flex-end}.stage.playing.ended .gbtns{top:auto;bottom:12px;justify-content:center}
 @media(max-width:600px){.stage{height:clamp(380px,60vh,470px)}.hinttx{font-size:13.5px}.figs .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}.fig b{font-size:clamp(26px,8.4vw,40px)}.fig span{font-size:14.5px}.avail{grid-template-columns:minmax(0,1fr)}.hb{flex:1 1 auto;justify-content:center}.rbig{padding:22px}.post .pt{-webkit-line-clamp:7;line-clamp:7}h2{font-size:clamp(30px,8.5vw,40px)}}
@@ -198,8 +205,11 @@ footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
       <path id="tree" d="M0 0c-9 0-14-8-10-15c-4-8 4-15 10-12c6-3 14 4 10 12c4 7-1 15-10 15z" fill="var(--forest)"/>
     </defs>
     <rect width="1200" height="430" fill="url(#sky)"/>
-    <circle cx="930" cy="92" r="46" fill="#ffffff" opacity=".55"/>
+    <g id="stars" fill="#fff"><circle cx="90" cy="40" r="1.6"/><circle cx="210" cy="78" r="1.2"/><circle cx="330" cy="30" r="1.8"/><circle cx="470" cy="62" r="1.3"/><circle cx="640" cy="28" r="1.6"/><circle cx="760" cy="70" r="1.2"/><circle cx="1060" cy="40" r="1.7"/><circle cx="1150" cy="96" r="1.3"/><circle cx="560" cy="100" r="1.1"/><circle cx="20" cy="110" r="1.2"/></g>
+    <circle id="sun" cx="930" cy="92" r="46" fill="#ffffff" opacity=".55"/>
+    <circle id="moonshade" cx="948" cy="80" r="40" fill="var(--sky1)" opacity="0"/>
     <path d="M0 150q160-40 330-10t360 0t510-20v60H0z" fill="var(--land2)" opacity=".45"/>
+    <rect x="0" y="182" width="1200" height="248" fill="var(--land)"/>
     <path d="M0 175c120-12 260-4 420 6l-30 249H0z" fill="var(--land)"/>
     <path d="M560 178c200-14 420-18 640-8v160c-160-10-330-6-440 6c-40 4-90 2-130-8z" fill="var(--land)"/>
     <path d="M570 370c160-20 420-24 630-12v72H520z" fill="var(--land)"/>
@@ -230,6 +240,7 @@ footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
     <text x="300" y="104" style="font-size:13px">Ponte da Amizade</text>
   </svg>
     <canvas id="game" aria-label="Jogo: conduza a barcaça pelo rio Iguaçu"></canvas>
+    <button type="button" id="todBtn" class="todbtn" aria-label="Alternar dia e noite">🌙</button>
     <div class="hint" id="hint"><button class="playbtn" id="playBtn" type="button"><span lang="pt">Jogar: conduza a barcaça</span><span lang="es">Jugar: conducí la barcaza</span></button><span class="hinttx"><span lang="pt">Desvie de troncos, pedras e redemoinhos e recolha os pedidos de compras. Destino: 3.000 m rio acima.</span><span lang="es">Esquivá troncos, piedras y remolinos y recogé los pedidos de compra. Destino: 3.000 m río arriba.</span></span></div>
     <div class="gbtns" id="gbtns"><button type="button" id="again" hidden><span lang="pt">Jogar de novo</span><span lang="es">Jugar de nuevo</span></button><a id="talk" class="talk" hidden href="https://wa.me/5545998582480?text=Ol%C3%A1%20Willian%2C%20vi%20seu%20site%20e%20gostaria%20de%20conversar."><span lang="pt">Falar com o Willian</span><span lang="es">Hablar con Willian</span></a><button type="button" id="snd" class="sndbtn" aria-pressed="true"><span lang="pt">🔊 Som</span><span lang="es">🔊 Sonido</span></button><button type="button" id="quit"><span lang="pt">Sair do jogo</span><span lang="es">Salir del juego</span></button></div>
   </div>
@@ -484,6 +495,12 @@ const figObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecti
 document.querySelectorAll('.fig b').forEach(b=>figObs.observe(b));
 
 
+/* ---- dia e noite no cenário e no jogo ---- */
+const stageEl=document.getElementById('stage'),todBtn=document.getElementById('todBtn');
+function setTod(t){stageEl.dataset.tod=t;todBtn.textContent=t==='day'?'🌙':'☀️';todBtn.title=root.dataset.lang==='es'?(t==='day'?'Ver de noche':'Ver de día'):(t==='day'?'Ver à noite':'Ver de dia');}
+{const h=new Date().getHours();setTod(h>=6&&h<18?'day':'night');}
+todBtn.addEventListener('click',()=>setTod(stageEl.dataset.tod==='day'?'night':'day'));
+
 /* ---- jogo da barcaça ---- */
 const stage=document.getElementById('stage'),cv=document.getElementById('game'),cx=cv.getContext('2d');
 let AC=null,sndOn=true;try{sndOn=localStorage.getItem('wb-sound')!=='0'}catch(e){}
@@ -496,9 +513,7 @@ sndBtn.addEventListener('click',()=>{sndOn=!sndOn;try{localStorage.setItem('wb-s
 const playBtn=document.getElementById('playBtn'),again=document.getElementById('again'),quit=document.getElementById('quit'),talk=document.getElementById('talk');const GOAL=3000;
 let GW=0,GH=0,run=false,over=false,last=0,raf=0,G=null,keys={},tx=null;
 const C={};
-function cols(){const cs=getComputedStyle(root);for(const k of ['land','land2','forest','water','water2','earth','river'])C[k]=cs.getPropertyValue('--'+k).trim()||'#888';
-  // light-dark() pode vir sem resolver; usa cores de reserva
-  for(const k in C){if(/light-dark/.test(C[k]))C[k]={land:'#b8553a',land2:'#d98a63',forest:'#4f7a55',water:'#2d8aa3',water2:'#62b3c6',earth:'#c24a2c',river:'#0d4a5e'}[k]}}
+function cols(){const cs=getComputedStyle(root),night=stage.dataset.tod==='night';for(const k of ['land','land2','forest','water','water2','earth','river']){let v=cs.getPropertyValue('--'+k).trim();const m=v.match(/light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)/);if(m)v=night?m[2]:m[1];C[k]=v||'#888'}}
 function size(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);GW=r.width;GH=r.height;cv.width=GW*d;cv.height=GH*d;cx.setTransform(d,0,0,d,0,0);}
 const sizeObs=new ResizeObserver(()=>{if(run||over){size();if(G){G.bx=Math.min(Math.max(G.bx,bankL()+20),bankR()-20)}draw()}});
 sizeObs.observe(stage);
