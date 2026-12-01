@@ -43,8 +43,11 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .dd button .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
 .chips button{font-size:13px;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed var(--teal);background:transparent;color:var(--teal);cursor:pointer}
-.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
-.mapbox{position:sticky;top:10px;background:var(--sea);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.grid{display:block}
+.mapbox{position:relative;background:var(--sea);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.mapbox:fullscreen,.mapbox.full{border-radius:0;margin:0;display:flex;align-items:center;justify-content:center}
+.mapbox.full{position:fixed;inset:0;z-index:100}
+.mapbox:fullscreen #map,.mapbox.full #map{width:100%;height:100%}
 #map{display:block;width:100%;height:auto;touch-action:none}
 .land{fill:var(--land);stroke:var(--paper);stroke-width:.4;cursor:pointer;vector-effect:non-scaling-stroke}
 .land:hover{stroke:var(--ink);stroke-width:1}
@@ -59,7 +62,8 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .legend .ramp{width:160px;height:8px;border-radius:4px;margin:3px 0}
 .legend .lr{display:flex;justify-content:space-between;gap:8px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;display:none;z-index:5;max-width:240px}
-.panel{display:flex;flex-direction:column;gap:12px}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+.panel>.wide,.panel>.note,.panel>.two,.panel>.acts{grid-column:1/-1}
 .card{background:var(--paper);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .card h2{margin:0 0 4px;font-size:22px;line-height:1.15;font-weight:800}
 .card h3{margin:0 0 8px;font-size:16px;font-weight:800}
@@ -92,8 +96,9 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .foot{margin-top:22px;border-top:1px solid var(--ln);padding-top:14px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .foot a{color:var(--cl)}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mu);background:var(--sea)}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0}}
-@media(max-width:600px){.legend{position:static;display:inline-block;margin:0 8px 8px}.zoom button{width:34px;height:34px;font-size:16px}}
+.fsh{display:none;font-size:12px;color:var(--mu);padding:0 10px 8px}
+@media(max-width:600px){.fsh{display:block}.mapbox.full .fsh,.mapbox:fullscreen .fsh{display:none}}
+@media(max-width:600px){.legend{position:static;display:inline-block;margin:0 8px 8px}.zoom{right:6px;top:6px}.zoom button{width:32px;height:32px;font-size:15px}}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}.legend .ramp{width:110px}}
 </style>
 </head>
@@ -108,8 +113,8 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 <div class="chips" id="chips"></div>
 <div class="grid">
 <div class="mapbox" id="mapbox"><svg id="map" viewBox="0 0 960 500" role="img" aria-label="Mapa"></svg>
-<div class="zoom"><button id="zi" aria-label="Zoom +">+</button><button id="zo" aria-label="Zoom −">−</button><button id="zr" aria-label="Reset">⟲</button></div>
-<div class="legend" id="legend"></div><div class="tip" id="tip"></div><div class="load" id="load">…</div></div>
+<div class="zoom"><button id="zi" aria-label="Zoom +">+</button><button id="zo" aria-label="Zoom −">−</button><button id="zr" aria-label="Reset">⟲</button><button id="zf" aria-label="Tela cheia">⛶</button></div>
+<div class="legend" id="legend"></div><div class="fsh" id="fsh"></div><div class="tip" id="tip"></div><div class="load" id="load">…</div></div>
 <div class="panel" id="panel"></div>
 </div>
 <div class="foot"><span id="src"></span><span>Instagram: <a href="https://www.instagram.com/portalcompradores/">@portalcompradores</a></span></div>
@@ -127,7 +132,7 @@ who:['Quem compra','Quem vende'],rank:'Ranking',share:'part.',price:'US$/t',worl
 csv:'Baixar CSV',link:'Copiar link',copied:'Link copiado!',hint:'Toque num país do mapa para escolher.',hintB:'Toque no mapa: primeiro clique define A, o segundo define B.',
 pick:'Escolha um produto na busca ou numa sugestão.',sug:'Sugestões:',py:'No Paraguai, parte das compras é reexportada via Ciudad del Este e pela triangulação de fronteira. Os números oficiais podem não refletir todo o fluxo.',
 src:'Fonte: CEPII-BACI V202601 (base UN Comtrade), comércio de bens, valores FOB em dólares. Nomes de produtos: NCM oficial (Siscomex) e NCM 2022 (Paraguai).',
-legend:'Importações (US$)',legendP:['Compras do produto (US$)','Vendas do produto (US$)'],zeroP:'Sem compras registradas.',open:'Abrir',hs:'SH',fromCountry:'Ver o que compra',ncount:'Países'},
+legend:'Importações (US$)',legendP:['Compras do produto (US$)','Vendas do produto (US$)'],zeroP:'Sem compras registradas.',open:'Abrir',hs:'SH',fromCountry:'Ver o que compra',fsh:'Dica: toque em ⛶ para tela cheia, gire o celular e use dois dedos para dar zoom.',ncount:'Países'},
 es:{h1:'Quién compra qué en el mundo',lead:'Importaciones de bienes de 226 países entre 2022 y 2024: qué compra cada país, qué se compran los países entre sí y quién compra cada producto. Tocá el mapa para explorar.',
 m:['Qué compra cada país','Entre países','Por producto'],year:'Año',sec:'Sector',all:'Todos los sectores',country:'País',search:'Buscar país',psearch:'Buscar producto o código SA (ej.: grupos electrógenos, 8502, soja)',
 a:'País A',b:'País B',swap:'Intercambiar',imp:'Importaciones',exp:'Exportaciones',bal:'Saldo',vs:'vs. año anterior',topP:'Lo que más compra',topS:'A quién le compra',secs:'Compras por sector',
@@ -136,7 +141,7 @@ who:['Quién compra','Quién vende'],rank:'Ranking',share:'part.',price:'US$/t',
 csv:'Descargar CSV',link:'Copiar enlace',copied:'¡Enlace copiado!',hint:'Tocá un país en el mapa para elegir.',hintB:'Tocá el mapa: el primer clic define A, el segundo define B.',
 pick:'Elegí un producto en la búsqueda o en una sugerencia.',sug:'Sugerencias:',py:'En Paraguay, parte de las compras se reexporta vía Ciudad del Este y por la triangulación de frontera. Las cifras oficiales pueden no reflejar todo el flujo.',
 src:'Fuente: CEPII-BACI V202601 (base UN Comtrade), comercio de bienes, valores FOB en dólares. Nombres de productos: NCM oficial (Brasil) y NCM 2022 (Paraguay).',
-legend:'Importaciones (US$)',legendP:['Compras del producto (US$)','Ventas del producto (US$)'],zeroP:'Sin compras registradas.',open:'Abrir',hs:'SA',fromCountry:'Ver qué compra',ncount:'Países'},
+legend:'Importaciones (US$)',legendP:['Compras del producto (US$)','Ventas del producto (US$)'],zeroP:'Sin compras registradas.',open:'Abrir',hs:'SA',fromCountry:'Ver qué compra',fsh:'Tip: tocá ⛶ para pantalla completa, girá el celular y usá dos dedos para hacer zoom.',ncount:'Países'},
 en:{h1:'Who buys what around the world',lead:'Goods imports of 226 countries from 2022 to 2024: what each country buys, what countries buy from each other and who buys each product. Tap the map to explore.',
 m:['What each country buys','Between countries','By product'],year:'Year',sec:'Sector',all:'All sectors',country:'Country',search:'Search country',psearch:'Search product or HS code (e.g. generating sets, 8502, soybeans)',
 a:'Country A',b:'Country B',swap:'Swap',imp:'Imports',exp:'Exports',bal:'Balance',vs:'vs. previous year',topP:'Top purchases',topS:'Top suppliers',secs:'Purchases by sector',
@@ -145,7 +150,7 @@ who:['Who buys','Who sells'],rank:'Ranking',share:'share',price:'US$/t',world:'W
 csv:'Download CSV',link:'Copy link',copied:'Link copied!',hint:'Tap a country on the map to choose.',hintB:'Tap the map: first click sets A, second sets B.',
 pick:'Pick a product from the search or a suggestion.',sug:'Suggestions:',py:'In Paraguay, part of the imports is re-exported via Ciudad del Este and border triangulation. Official figures may not capture the whole flow.',
 src:'Source: CEPII-BACI V202601 (UN Comtrade based), goods trade, FOB values in US dollars. Product names: official NCM (Brazil) and NCM 2022 (Paraguay).',
-legend:'Imports (US$)',legendP:['Purchases of the product (US$)','Sales of the product (US$)'],zeroP:'No purchases recorded.',open:'Open',hs:'HS',fromCountry:'See what it buys',ncount:'Countries'}};
+legend:'Imports (US$)',legendP:['Purchases of the product (US$)','Sales of the product (US$)'],zeroP:'No purchases recorded.',open:'Open',hs:'HS',fromCountry:'See what it buys',fsh:'Tip: tap ⛶ for full screen, rotate your phone and pinch to zoom.',ncount:'Countries'}};
 const SECN=[['Animais vivos e produtos do reino animal','Animales vivos y productos del reino animal','Live animals, animal products'],['Produtos vegetais','Productos vegetales','Vegetable products'],['Gorduras e óleos','Grasas y aceites','Fats and oils'],['Alimentos, bebidas e fumo','Alimentos, bebidas y tabaco','Foodstuffs, beverages, tobacco'],['Produtos minerais e combustíveis','Productos minerales y combustibles','Mineral products and fuels'],['Químicos e farmacêuticos','Químicos y farmacéuticos','Chemicals and pharmaceuticals'],['Plásticos e borracha','Plásticos y caucho','Plastics and rubber'],['Couros e peles','Cueros y pieles','Hides and leather'],['Madeira e cortiça','Madera y corcho','Wood and cork'],['Papel e celulose','Papel y celulosa','Paper and pulp'],['Têxteis e vestuário','Textiles y prendas','Textiles and apparel'],['Calçados e chapéus','Calzado y sombreros','Footwear and headgear'],['Pedra, cerâmica e vidro','Piedra, cerámica y vidrio','Stone, ceramics, glass'],['Pérolas, pedras e metais preciosos','Perlas, piedras y metales preciosos','Pearls, gems, precious metals'],['Metais comuns','Metales comunes','Base metals'],['Máquinas e equipamentos elétricos','Máquinas y equipos eléctricos','Machinery and electrical'],['Veículos e transporte','Vehículos y transporte','Vehicles and transport'],['Instrumentos ópticos e médicos','Instrumentos ópticos y médicos','Optical and medical instruments'],['Armas e munições','Armas y municiones','Arms and ammunition'],['Móveis, brinquedos e diversos','Muebles, juguetes y varios','Furniture, toys, misc.'],['Obras de arte e outros','Obras de arte y otros','Art and other']];
 const SECR=[[1,5],[6,14],[15,15],[16,24],[25,27],[28,38],[39,40],[41,43],[44,46],[47,49],[50,63],[64,67],[68,70],[71,71],[72,83],[84,85],[86,89],[90,92],[93,93],[94,96],[97,99]];
 const secOf=k=>{const h=Math.floor(+k/10000);return SECR.findIndex(r=>h>=r[0]&&h<=r[1]);};
@@ -174,7 +179,7 @@ function ramp(){return dark()?['#3a2a24','#4fc1c6']:['#f6d2c8','#0d7680'];}
 /* ---------- mapa ---------- */
 function initMap(world){
 const svg=d3.select('#map');features=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
-proj=d3.geoNaturalEarth1().fitExtent([[8,8],[952,492]],{type:'Sphere'});path=d3.geoPath(proj);
+proj=d3.geoNaturalEarth1().fitExtent([[6,6],[954,494]],{type:'FeatureCollection',features});path=d3.geoPath(proj);
 const root=svg.append('g');root.append('path').attr('d',path({type:'Sphere'})).attr('fill','transparent');
 gMap=root.append('g');gArcs=root.append('g');
 gMap.selectAll('path').data(features).join('path').attr('class','land').attr('d',path)
@@ -182,7 +187,9 @@ gMap.selectAll('path').data(features).join('path').attr('class','land').attr('d'
 .on('click',(e,f)=>{const c=byGeo[f.id];if(c)clickCountry(c.c);});
 zoomB=d3.zoom().scaleExtent([1,10]).translateExtent([[0,0],[960,500]]).on('zoom',e=>root.attr('transform',e.transform));
 svg.call(zoomB);
-$('zi').onclick=()=>svg.transition().call(zoomB.scaleBy,1.6);$('zo').onclick=()=>svg.transition().call(zoomB.scaleBy,1/1.6);$('zr').onclick=()=>svg.transition().call(zoomB.transform,d3.zoomIdentity);}
+$('zi').onclick=()=>svg.transition().call(zoomB.scaleBy,1.6);$('zo').onclick=()=>svg.transition().call(zoomB.scaleBy,1/1.6);$('zr').onclick=()=>svg.transition().call(zoomB.transform,d3.zoomIdentity);
+const mb=$('mapbox');$('zf').onclick=async()=>{const on=document.fullscreenElement||mb.classList.contains('full');if(on){if(document.fullscreenElement)await document.exitFullscreen();else mb.classList.remove('full');return;}if(mb.requestFullscreen){try{await mb.requestFullscreen();return;}catch(e){}}mb.classList.add('full');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mb.classList.remove('full');});}
 let tipVal=()=>'';
 function tipShow(e,f){const c=byGeo[f.id];const box=$('mapbox').getBoundingClientRect();const tp=$('tip');
 tp.innerHTML=`<b>${esc(c?cn(c.c):(f.properties.name||''))}</b>${c?'<br>'+tipVal(c.c):''}`;tp.style.display='block';
@@ -223,7 +230,7 @@ return PIDX.filter(p=>isCode?p.id.startsWith(qd):(syn.includes(p.id)||p.n.some(n
 
 /* ---------- controles ---------- */
 function renderChrome(){document.documentElement.lang=({pt:'pt-BR',es:'es-PY',en:'en'})[L];document.title=t('h1');
-$('h1').textContent=t('h1');$('lead').textContent=t('lead');$('src').textContent=t('src');
+$('h1').textContent=t('h1');$('fsh').textContent=t('fsh');$('lead').textContent=t('lead');$('src').textContent=t('src');
 document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
 $('modes').innerHTML=t('m').map((m,i)=>`<button role="tab" aria-selected="${i===S.mode}" data-m="${i}">${esc(m)}</button>`).join('');
 $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;go();});
@@ -252,7 +259,7 @@ let ti=(d.ti&&d.ti[Y]||[]);if(S.sec>=0)ti=ti.filter(r=>secOf(r[0])===S.sec);
 const sup=(d.sup&&d.sup[Y]||[]);arcs(sup.slice(0,10).map(r=>[r[0],r[1]]),c);
 const im=C.im[y],ex=C.ex[y],pim=y?C.im[y-1]:null,pex=y?C.ex[y-1]:null;
 const sec=(d.sec&&d.sec[Y]||[]).map((v,i)=>({i,v})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
-$('panel').innerHTML=`<div class="card"><h2>${esc(cn(c))}</h2><p class="sub">${S.year}${S.sec>=0?' · '+esc(SECN[S.sec][LI()]):''}</p>
+$('panel').innerHTML=`<div class="card wide"><h2>${esc(cn(c))}</h2><p class="sub">${S.year}${S.sec>=0?' · '+esc(SECN[S.sec][LI()]):''}</p>
 <div class="kpis"><div class="kpi"><span>${t('imp')}</span><b>${money(im)}</b>${pctTxt(pct(im,pim))}</div><div class="kpi"><span>${t('exp')}</span><b>${money(ex)}</b>${pctTxt(pct(ex,pex))}</div><div class="kpi"><span>${t('bal')}</span><b class="${ex-im>=0?'up':'dn'}">${ex-im<0?'−':''}${money(Math.abs(ex-im))}</b></div></div></div>
 ${c==='PRY'?`<p class="note">${t('py')}</p>`:''}
 <div class="card"><h3>${t('topP')}</h3>${ti.length?rowsHTML(ti.slice(0,20).map(r=>({t:pn(r[0]),s:`${t('hs')} ${pad(r[0]).slice(0,4)}.${pad(r[0]).slice(4)}${r[2]>0?' · '+Math.round(r[1]*1000/r[2]).toLocaleString(loc())+' '+t('price'):''}`,v:r[1],act:`p|${pad(r[0])}`})),S.sec<0?im:null):`<p class="empty">—</p>`}</div>
@@ -273,7 +280,7 @@ const side=(x,buyer,seller)=>{if(!x)return `<div class="card"><h3>${esc(t('buysF
 return `<div class="card"><h3>${esc(t('buysFrom')(cn(buyer),cn(seller)))}</h3><p class="sub">${t('tot3')}</p><div class="kpis">${META.y.map((y,i)=>`<div class="kpi"><span>${y}</span><b>${money(x[i])}</b>${i?pctTxt(pct(x[i],x[i-1])):''}</div>`).join('')}</div>
 <h3 style="margin-top:12px">${t('top12')}</h3>${rowsHTML(x[3].map(r=>({t:pn(r[0]),s:`${t('hs')} ${pad(r[0]).slice(0,4)}.${pad(r[0]).slice(4)}`,v:r[1],act:`p|${pad(r[0])}`})),x[2])}</div>`;};
 const ab=aFromB?aFromB[2]:0,ba=bFromA?bFromA[2]:0;
-$('panel').innerHTML=`<p class="note">${t('hintB')}${S.nextB?' → '+t('b'):''}</p><div class="card"><h2>${esc(cn(A))} ⇄ ${esc(cn(B))}</h2><p class="sub">2024</p>
+$('panel').innerHTML=`<p class="note">${t('hintB')}${S.nextB?' → '+t('b'):''}</p><div class="card wide"><h2>${esc(cn(A))} ⇄ ${esc(cn(B))}</h2><p class="sub">2024</p>
 <div class="kpis"><div class="kpi"><span>${esc(t('buysFrom')(cn(A),cn(B)))}</span><b>${money(ab)}</b></div><div class="kpi"><span>${esc(t('buysFrom')(cn(B),cn(A)))}</span><b>${money(ba)}</b></div><div class="kpi"><span>${t('bal')} ${esc(cn(A))}</span><b class="${ba-ab>=0?'up':'dn'}">${ba-ab<0?'−':''}${money(Math.abs(ba-ab))}</b></div></div></div>
 ${(A==='PRY'||B==='PRY')?`<p class="note">${t('py')}</p>`:''}
 <div class="two">${side(aFromB,A,B)}${side(bFromA,B,A)}</div>
@@ -290,7 +297,7 @@ const list=Object.entries(src).map(([k,v])=>({k,v:v[y],pv:y?v[y-1]:null,q:p.leng
 const title=p.length===4?hn(p):pn(p);
 const kids=p.length===4?Object.keys(d.s).map(k=>({k,v:Object.values(d.s[k][side]||{}).reduce((s,x)=>s+x[y],0)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v):[];
 const prevTot=y?Object.values(src).reduce((s,x)=>s+x[y-1],0):null;
-$('panel').innerHTML=`<div class="card"><p class="sub">${t('hs')} ${p.length===4?p:p.slice(0,4)+'.'+p.slice(4)} · ${S.year}</p><h2>${esc(title)}</h2>${p.length===6?`<p class="sub cl" title="${esc(hn(h4))}">${esc(hn(h4))}</p>`:''}
+$('panel').innerHTML=`<div class="card wide"><p class="sub">${t('hs')} ${p.length===4?p:p.slice(0,4)+'.'+p.slice(4)} · ${S.year}</p><h2>${esc(title)}</h2>${p.length===6?`<p class="sub cl" title="${esc(hn(h4))}">${esc(hn(h4))}</p>`:''}
 <div class="kpis"><div class="kpi"><span>${t('world')}</span><b>${money(tot)}</b>${pctTxt(pct(tot,prevTot))}</div><div class="kpi"><span>${t('ncount')}</span><b>${list.length}</b></div><div class="kpi"><span>Top 1</span><b class="tx">${list[0]?esc(cn(list[0].k)):'—'}</b>${list[0]?`<i>${(list[0].v/tot*100).toLocaleString(loc(),{maximumFractionDigits:1})}%</i>`:''}</div></div></div>
 <div class="card"><h3>${t('who')[S.who]} · ${t('rank')}</h3>${list.length?rowsHTML(list.slice(0,25).map(r=>({t:cn(r.k),v:r.v,act:`c|${r.k}`,x:`${(r.v/tot*100).toLocaleString(loc(),{maximumFractionDigits:1})}% ${r.pv?'· '+((r.v-r.pv)/r.pv*100>=0?'▲':'▼')+Math.abs((r.v-r.pv)/r.pv*100).toLocaleString(loc(),{maximumFractionDigits:0})+'%':''}${r.q?' · '+Math.round(r.v*1000/r.q).toLocaleString(loc())+' '+t('price'):''}`}))):`<p class="empty">${t('zeroP')}</p>`}</div>
 ${kids.length>1?`<div class="card"><h3>${t('children')}</h3>${rowsHTML(kids.map(r=>({t:pn(r.k),s:`${t('hs')} ${r.k.slice(0,4)}.${r.k.slice(4)}`,v:r.v,act:`p|${r.k}`})),tot)}</div>`:''}
