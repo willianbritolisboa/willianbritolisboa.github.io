@@ -421,7 +421,8 @@ const vals={};for(const k in D.org)if(k!=='PRY')vals[k]=g2u(D.org[k]);paint(vals
 arcs(Object.entries(vals).sort((a,b)=>b[1]-a[1]).slice(0,10),'PRY');
 const gs=v=>'₲ '+num(v/1e9,1)+' '+X('bi','mil M','bn');
 const q=S.dq.trim().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const cls=q.length>=2?D.cls.filter(c=>c[1].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)):D.cls;
+const nz=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const PTES={gerador:'generador',cadeira:'silla',computador:'computadora',onibus:'omnibus',caminhao:'camion',pneu:'neumatico',combustivel:'combustible',limpeza:'limpieza'};const qs=[q,...Object.entries(PTES).filter(([k])=>q.startsWith(k)).map(([,v])=>v)];
+const cls=q.length>=2?D.cls.filter(c=>qs.some(w=>nz(c[1]).includes(w))).map(c=>[c,qs.some(w=>new RegExp('(^|\\s)'+w).test(nz(c[1])))?0:1]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):D.cls;
 const sel=S.dc?D.cls.find(c=>c[0]===S.dc):null;
 const mon=D.months.filter(m=>m[0]<=new Date().toISOString().slice(0,7));
 let h=`<div class="card wide"><h2>${X('Compras públicas do Paraguai','Compras públicas del Paraguay','Paraguay public procurement')}</h2><p class="sub">DNCP · ${esc(D.period[0])} → ${esc(mon.at(-1)[0])} · ${X('valores adjudicados','valores adjudicados','awarded values')}</p>
