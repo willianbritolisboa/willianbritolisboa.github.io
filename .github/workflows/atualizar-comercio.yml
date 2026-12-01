@@ -1,0 +1,31 @@
+name: Atualizar dados do mapa de comércio
+# Câmbio todo dia; Comex Stat (Brasil) no dia 12; compras públicas do Paraguai (DNCP) no dia 5.
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install babel
+      - name: Câmbio
+        run: python comercio/scripts/fx.py
+      - name: Comex Stat (Brasil, mensal)
+        run: |
+          if [ "$(date -u +%d)" = "12" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python comercio/scripts/comexstat.py; fi
+      - name: Compras públicas do Paraguai (DNCP)
+        run: |
+          if [ "$(date -u +%d)" = "05" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python comercio/scripts/dncp.py; fi
+      - name: Salvar alterações
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add comercio/data
+          git diff --cached --quiet || (git commit -m "Atualiza dados do mapa de comércio" && git push)

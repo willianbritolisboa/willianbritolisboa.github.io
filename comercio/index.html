@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quem compra o quê no mundo</title>
-<meta name="description" content="Mapa interativo do comércio mundial: o que cada país compra, o que os países compram entre si e quem compra cada produto. Dados CEPII-BACI 2022–2024.">
+<meta name="description" content="Mapa interativo do comércio mundial: o que cada país compra, comércio entre países, quem compra cada produto, tarifas, custo de importação, preços por origem e compras públicas do Paraguai.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
@@ -12,28 +12,35 @@
    IDEA: um atlas de alfândega, cada país um balcão de compras, as rotas como linhas de navegação
    PICTURE: mapa-múndi coroplético grande com rotas animadas dos fornecedores até o país escolhido
    COLOUR and TYPE: rosa jornal, tinta escura, teal para valores, bordô para rotas; Libre Franklin
-   LAYOUT: título e abas, mapa largo à esquerda, painel de resultados à direita; empilha no celular */
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ece8);--mu:light-dark(#5a4f4b,#c7b9b2);--card:light-dark(#fff6f2,#2a201c);--paper:light-dark(#fffaf8,#211915);--ln:light-dark(#e9c3b8,#4a3a33);--teal:light-dark(#0d7680,#4fc1c6);--tealbg:light-dark(#e3f3f3,#16302f);--cl:light-dark(#990f3d,#ff7aa0);--sea:light-dark(#fbefeb,#17110e);--land:light-dark(#efd9d2,#33261f)}
+   LAYOUT: título e abas, mapa em largura total, painel de resultados em colunas abaixo */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ece8);--mu:light-dark(#5a4f4b,#c7b9b2);--card:light-dark(#fff6f2,#2a201c);--paper:light-dark(#fffaf8,#211915);--ln:light-dark(#e9c3b8,#4a3a33);--teal:light-dark(#0d7680,#4fc1c6);--tealbg:light-dark(#e3f3f3,#16302f);--cl:light-dark(#990f3d,#ff7aa0);--clbg:light-dark(#fbe4ea,#3a1a24);--sea:light-dark(#fbefeb,#17110e);--land:light-dark(#efd9d2,#33261f);--gold:light-dark(#8a5a00,#f2c46b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a{color:var(--teal)}
 .wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:14px;color:var(--teal);text-decoration:none}
+.tr{display:flex;gap:8px;align-items:center;position:relative}
 .lang{display:flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:transparent;min-height:38px;padding:0 13px;font-size:14px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.favb{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);background:var(--paper);cursor:pointer;font-size:14px}
+.favp{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(330px,90vw);background:var(--paper);border:1px solid var(--ln);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none}
+.favp.on{display:block}
+.favp a{display:block;padding:7px 6px;border-bottom:1px solid var(--ln);text-decoration:none;color:var(--ink);font-size:14px}
+.favp .x{float:right;border:0;background:transparent;color:var(--cl);cursor:pointer}
 h1{font-weight:800;font-size:clamp(30px,4.6vw,50px);line-height:1.05;margin:14px 0 6px;text-wrap:balance}
 .lead{color:var(--mu);margin:0 0 14px;max-width:72ch}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .modes button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--paper);cursor:pointer;font-weight:500}
 .modes button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.bar label{font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
-select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--paper);padding:0 10px;font-size:16px}
-.srch{position:relative;flex:1 1 260px;max-width:460px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.bar label,.fld{font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
+select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink)}
+.srch{position:relative;flex:1 1 240px;max-width:440px}
 .srch .inp{width:100%}
 .dd{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--ln);border-radius:12px;max-height:340px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none}
 .dd.on{display:block}
@@ -42,8 +49,9 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .dd small{display:block;color:var(--mu);font-size:12px}
 .dd button .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.chips:empty{display:none}
 .chips button{font-size:13px;min-height:34px;padding:0 12px;border-radius:999px;border:1px dashed var(--teal);background:transparent;color:var(--teal);cursor:pointer}
-.grid{display:block}
+.chips .on{background:var(--tealbg);border-style:solid}
 .mapbox{position:relative;background:var(--sea);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .mapbox:fullscreen,.mapbox.full{border-radius:0;margin:0;display:flex;align-items:center;justify-content:center}
 .mapbox.full{position:fixed;inset:0;z-index:100}
@@ -55,18 +63,23 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .land.selb{stroke:var(--cl);stroke-width:2}
 .arc{fill:none;stroke:var(--cl);stroke-linecap:round;opacity:.8;vector-effect:non-scaling-stroke;stroke-dasharray:6 6;animation:flow 1.2s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-12}}
+.hidro{fill:none;stroke:#2f6fb0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85;vector-effect:non-scaling-stroke}
+.port{fill:#2f6fb0;stroke:var(--paper);stroke-width:1;vector-effect:non-scaling-stroke}
+.portpy{fill:var(--gold)}
 @media(prefers-reduced-motion:reduce){.arc{animation:none;stroke-dasharray:none}}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--paper);cursor:pointer;font-size:18px}
+.zoom button[aria-pressed=true]{background:#2f6fb0;color:#fff;border-color:#2f6fb0}
 .legend{position:absolute;left:10px;bottom:10px;background:var(--paper);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mu)}
 .legend .ramp{width:160px;height:8px;border-radius:4px;margin:3px 0}
 .legend .lr{display:flex;justify-content:space-between;gap:8px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;display:none;z-index:5;max-width:240px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;display:none;z-index:5;max-width:260px}
 .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
 .panel>.wide,.panel>.note,.panel>.two,.panel>.acts{grid-column:1/-1}
 .card{background:var(--paper);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .card h2{margin:0 0 4px;font-size:22px;line-height:1.15;font-weight:800}
 .card h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.card h4{margin:12px 0 6px;font-size:14px;font-weight:800}
 .sub{color:var(--mu);font-size:14px;margin:0 0 8px}
 .sub.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -78,6 +91,7 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .rows{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--ln);background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer;width:100%}
 .row:hover{background:var(--card)}
+.row.na{cursor:default}.row.na:hover{background:transparent}
 .row .n{font-size:12px;color:var(--mu);text-align:right}
 .row .t{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .row .t small{display:block;color:var(--mu);font-size:12px}
@@ -85,128 +99,148 @@ select,.inp{min-height:44px;border:1px solid var(--ln);border-radius:10px;backgr
 .row .v small{display:block;font-weight:400;color:var(--mu);font-size:12px}
 .row .b{grid-column:2/4;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
 .row .b i{display:block;height:100%;background:var(--teal)}
+.row.warn .b i{background:var(--cl)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:14px}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
 .note{font-size:13px;color:var(--mu);background:var(--card);border-radius:10px;padding:10px 12px;margin:0}
-.seg{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}
+.alert{background:var(--clbg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 8px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;background:transparent;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .empty{color:var(--mu);font-size:14px;padding:8px 0}
+.chart{width:100%;height:190px;position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart text{font-size:11px;fill:var(--mu)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:4px}
+.lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+table.t th{font-size:12px;color:var(--mu);font-weight:500}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.t tr.best td{background:var(--tealbg);font-weight:500}
+.scroll{overflow-x:auto}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.res small{display:block;color:var(--mu);font-weight:400}
+.calc .inp,.calc select{width:100%}
+.res td.n{font-weight:500}.res tr.tot td{font-weight:800;border-top:2px solid var(--ink);font-size:16px}
 .foot{margin-top:22px;border-top:1px solid var(--ln);padding-top:14px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .foot a{color:var(--cl)}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mu);background:var(--sea)}
 .fsh{display:none;font-size:12px;color:var(--mu);padding:0 10px 8px}
-@media(max-width:600px){.fsh{display:block}.mapbox.full .fsh,.mapbox:fullscreen .fsh{display:none}}
-@media(max-width:600px){.legend{position:static;display:inline-block;margin:0 8px 8px}.zoom{right:6px;top:6px}.zoom button{width:32px;height:32px;font-size:15px}}
+@media(max-width:600px){.fsh{display:block}.mapbox.full .fsh,.mapbox:fullscreen .fsh{display:none}.legend{position:static;display:inline-block;margin:0 8px 8px}.zoom{right:6px;top:6px}.zoom button{width:32px;height:32px;font-size:15px}}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}.legend .ramp{width:110px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="top"><a class="brand" href="../">Portal Compradores · Willian Brito</a>
-<div class="lang" role="group" aria-label="Idioma"><button data-l="pt">PT</button><button data-l="es">ES</button><button data-l="en">EN</button></div></div>
+<div class="tr"><button class="favb" id="favs">★</button><button class="favb" id="favadd">☆</button><div class="favp" id="favp"></div>
+<div class="lang" role="group" aria-label="Idioma"><button data-l="pt">PT</button><button data-l="es">ES</button><button data-l="en">EN</button></div></div></div>
 <h1 id="h1"></h1>
 <p class="lead" id="lead"></p>
 <div class="modes" role="tablist" id="modes"></div>
 <div class="bar" id="bar"></div>
 <div class="chips" id="chips"></div>
-<div class="grid">
 <div class="mapbox" id="mapbox"><svg id="map" viewBox="0 0 960 500" role="img" aria-label="Mapa"></svg>
-<div class="zoom"><button id="zi" aria-label="Zoom +">+</button><button id="zo" aria-label="Zoom −">−</button><button id="zr" aria-label="Reset">⟲</button><button id="zf" aria-label="Tela cheia">⛶</button></div>
+<div class="zoom"><button id="zi" aria-label="Zoom +">+</button><button id="zo" aria-label="Zoom −">−</button><button id="zr" aria-label="Reset">⟲</button><button id="zf" aria-label="Tela cheia">⛶</button><button id="zp" aria-pressed="false" aria-label="Portos e hidrovia">⚓</button></div>
 <div class="legend" id="legend"></div><div class="fsh" id="fsh"></div><div class="tip" id="tip"></div><div class="load" id="load">…</div></div>
 <div class="panel" id="panel"></div>
-</div>
 <div class="foot"><span id="src"></span><span>Instagram: <a href="https://www.instagram.com/portalcompradores/">@portalcompradores</a></span></div>
 </div>
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script>
 {
-const T={
-pt:{h1:'Quem compra o quê no mundo',lead:'Importações de bens de 226 países entre 2022 e 2024: o que cada país compra, o que os países compram uns dos outros e quem compra cada produto. Toque no mapa para explorar.',
-m:['O que cada país compra','Entre países','Por produto'],year:'Ano',sec:'Setor',all:'Todos os setores',country:'País',search:'Buscar país',psearch:'Buscar produto ou código SH (ex.: geradores, 8502, soja)',
-a:'País A',b:'País B',swap:'Trocar',imp:'Importações',exp:'Exportações',bal:'Saldo',vs:'vs. ano anterior',topP:'O que mais compra',topS:'De quem compra',secs:'Compras por setor',
-buysFrom:(a,b)=>`${a} compra de ${b}`,top12:'Principais produtos em 2024',tot3:'Total por ano',noData:'Sem registro de comércio entre esses países.',
-who:['Quem compra','Quem vende'],rank:'Ranking',share:'part.',price:'US$/t',world:'Total mundial',children:'Detalhar por subposição (6 dígitos)',
-csv:'Baixar CSV',link:'Copiar link',copied:'Link copiado!',hint:'Toque num país do mapa para escolher.',hintB:'Toque no mapa: primeiro clique define A, o segundo define B.',
-pick:'Escolha um produto na busca ou numa sugestão.',sug:'Sugestões:',py:'No Paraguai, parte das compras é reexportada via Ciudad del Este e pela triangulação de fronteira. Os números oficiais podem não refletir todo o fluxo.',
-src:'Fonte: CEPII-BACI V202601 (base UN Comtrade), comércio de bens, valores FOB em dólares. Nomes de produtos: NCM oficial (Siscomex) e NCM 2022 (Paraguai).',
-legend:'Importações (US$)',legendP:['Compras do produto (US$)','Vendas do produto (US$)'],zeroP:'Sem compras registradas.',open:'Abrir',hs:'SH',fromCountry:'Ver o que compra',fsh:'Dica: toque em ⛶ para tela cheia, gire o celular e use dois dedos para dar zoom.',ncount:'Países'},
-es:{h1:'Quién compra qué en el mundo',lead:'Importaciones de bienes de 226 países entre 2022 y 2024: qué compra cada país, qué se compran los países entre sí y quién compra cada producto. Tocá el mapa para explorar.',
-m:['Qué compra cada país','Entre países','Por producto'],year:'Año',sec:'Sector',all:'Todos los sectores',country:'País',search:'Buscar país',psearch:'Buscar producto o código SA (ej.: grupos electrógenos, 8502, soja)',
-a:'País A',b:'País B',swap:'Intercambiar',imp:'Importaciones',exp:'Exportaciones',bal:'Saldo',vs:'vs. año anterior',topP:'Lo que más compra',topS:'A quién le compra',secs:'Compras por sector',
-buysFrom:(a,b)=>`${a} le compra a ${b}`,top12:'Principales productos en 2024',tot3:'Total por año',noData:'No hay comercio registrado entre estos países.',
-who:['Quién compra','Quién vende'],rank:'Ranking',share:'part.',price:'US$/t',world:'Total mundial',children:'Detallar por subpartida (6 dígitos)',
-csv:'Descargar CSV',link:'Copiar enlace',copied:'¡Enlace copiado!',hint:'Tocá un país en el mapa para elegir.',hintB:'Tocá el mapa: el primer clic define A, el segundo define B.',
-pick:'Elegí un producto en la búsqueda o en una sugerencia.',sug:'Sugerencias:',py:'En Paraguay, parte de las compras se reexporta vía Ciudad del Este y por la triangulación de frontera. Las cifras oficiales pueden no reflejar todo el flujo.',
-src:'Fuente: CEPII-BACI V202601 (base UN Comtrade), comercio de bienes, valores FOB en dólares. Nombres de productos: NCM oficial (Brasil) y NCM 2022 (Paraguay).',
-legend:'Importaciones (US$)',legendP:['Compras del producto (US$)','Ventas del producto (US$)'],zeroP:'Sin compras registradas.',open:'Abrir',hs:'SA',fromCountry:'Ver qué compra',fsh:'Tip: tocá ⛶ para pantalla completa, girá el celular y usá dos dedos para hacer zoom.',ncount:'Países'},
-en:{h1:'Who buys what around the world',lead:'Goods imports of 226 countries from 2022 to 2024: what each country buys, what countries buy from each other and who buys each product. Tap the map to explore.',
-m:['What each country buys','Between countries','By product'],year:'Year',sec:'Sector',all:'All sectors',country:'Country',search:'Search country',psearch:'Search product or HS code (e.g. generating sets, 8502, soybeans)',
-a:'Country A',b:'Country B',swap:'Swap',imp:'Imports',exp:'Exports',bal:'Balance',vs:'vs. previous year',topP:'Top purchases',topS:'Top suppliers',secs:'Purchases by sector',
-buysFrom:(a,b)=>`${a} buys from ${b}`,top12:'Top products in 2024',tot3:'Total per year',noData:'No recorded trade between these countries.',
-who:['Who buys','Who sells'],rank:'Ranking',share:'share',price:'US$/t',world:'World total',children:'Break down by subheading (6 digits)',
-csv:'Download CSV',link:'Copy link',copied:'Link copied!',hint:'Tap a country on the map to choose.',hintB:'Tap the map: first click sets A, second sets B.',
-pick:'Pick a product from the search or a suggestion.',sug:'Suggestions:',py:'In Paraguay, part of the imports is re-exported via Ciudad del Este and border triangulation. Official figures may not capture the whole flow.',
-src:'Source: CEPII-BACI V202601 (UN Comtrade based), goods trade, FOB values in US dollars. Product names: official NCM (Brazil) and NCM 2022 (Paraguay).',
-legend:'Imports (US$)',legendP:['Purchases of the product (US$)','Sales of the product (US$)'],zeroP:'No purchases recorded.',open:'Open',hs:'HS',fromCountry:'See what it buys',fsh:'Tip: tap ⛶ for full screen, rotate your phone and pinch to zoom.',ncount:'Countries'}};
+let L='pt';try{const s=localStorage.getItem('pc-lang');if(s&&['pt','es','en'].includes(s))L=s;}catch(e){}
+const X=(pt,es,en)=>L==='pt'?pt:L==='es'?es:(en??es);
+const LI=()=>({pt:0,es:1,en:2})[L];
 const SECN=[['Animais vivos e produtos do reino animal','Animales vivos y productos del reino animal','Live animals, animal products'],['Produtos vegetais','Productos vegetales','Vegetable products'],['Gorduras e óleos','Grasas y aceites','Fats and oils'],['Alimentos, bebidas e fumo','Alimentos, bebidas y tabaco','Foodstuffs, beverages, tobacco'],['Produtos minerais e combustíveis','Productos minerales y combustibles','Mineral products and fuels'],['Químicos e farmacêuticos','Químicos y farmacéuticos','Chemicals and pharmaceuticals'],['Plásticos e borracha','Plásticos y caucho','Plastics and rubber'],['Couros e peles','Cueros y pieles','Hides and leather'],['Madeira e cortiça','Madera y corcho','Wood and cork'],['Papel e celulose','Papel y celulosa','Paper and pulp'],['Têxteis e vestuário','Textiles y prendas','Textiles and apparel'],['Calçados e chapéus','Calzado y sombreros','Footwear and headgear'],['Pedra, cerâmica e vidro','Piedra, cerámica y vidrio','Stone, ceramics, glass'],['Pérolas, pedras e metais preciosos','Perlas, piedras y metales preciosos','Pearls, gems, precious metals'],['Metais comuns','Metales comunes','Base metals'],['Máquinas e equipamentos elétricos','Máquinas y equipos eléctricos','Machinery and electrical'],['Veículos e transporte','Vehículos y transporte','Vehicles and transport'],['Instrumentos ópticos e médicos','Instrumentos ópticos y médicos','Optical and medical instruments'],['Armas e munições','Armas y municiones','Arms and ammunition'],['Móveis, brinquedos e diversos','Muebles, juguetes y varios','Furniture, toys, misc.'],['Obras de arte e outros','Obras de arte y otros','Art and other']];
 const SECR=[[1,5],[6,14],[15,15],[16,24],[25,27],[28,38],[39,40],[41,43],[44,46],[47,49],[50,63],[64,67],[68,70],[71,71],[72,83],[84,85],[86,89],[90,92],[93,93],[94,96],[97,99]];
 const secOf=k=>{const h=Math.floor(+k/10000);return SECR.findIndex(r=>h>=r[0]&&h<=r[1]);};
 const SUG=[['8502',['Geradores','Grupos electrógenos','Generating sets']],['8706',['Chassis com motor','Chasis con motor','Chassis with engines']],['8702',['Ônibus','Ómnibus','Buses']],['9401',['Cadeiras e assentos','Sillas y asientos','Seats']],['1201',['Soja','Soja','Soybeans']],['851713',['Smartphones','Teléfonos inteligentes','Smartphones']],['2710',['Combustíveis','Combustibles','Fuels']],['3105',['Fertilizantes','Fertilizantes','Fertilizers']]];
-let L='pt';try{const s=localStorage.getItem('pc-lang');if(s&&T[s])L=s;}catch(e){}
-const LI=()=>({pt:0,es:1,en:2})[L];
-const t=k=>T[L][k];
-const S={mode:0,year:2024,c:'PRY',a:'BRA',b:'PRY',p:'8502',who:0,sec:-1,nextB:false};
-let META,NAMES,WORLD,byIso={},byGeo={},features,path,proj,zoomB,gMap,gArcs,cache={};
+const SYN={cadeira:'9401',cadeiras:'9401',silla:'9401',sillas:'9401',chair:'9401',assento:'9401',gerador:'8502',geradores:'8502',generador:'8502',generator:'8502',onibus:'8702',omnibus:'8702',bus:'8702',caminhao:'8704',camion:'8704',truck:'8704',celular:'851713',smartphone:'851713',soja:'1201',soybean:'1201',diesel:'2710',gasolina:'2710',combustivel:'2710',combustible:'2710',fertilizante:'3105',adubo:'3105',pneu:'4011',neumatico:'4011',tire:'4011',carro:'8703',auto:'8703',car:'8703',chassi:'8706',chasis:'8706',computador:'8471',notebook:'847130',medicamento:'3004',remedio:'3004',trigo:'1001',milho:'1005',maiz:'1005',carne:'0201',arroz:'1006',cerveja:'2203',cerveza:'2203',acondicionado:'8415',painel:'854143',solar:'854143',bateria:'8507',cimento:'2523',cemento:'2523',aco:'7208',acero:'7208'};
+const MERCOSUL=['BRA','ARG','PRY','URY'];
+const EU=['AUT','BEL','BGR','HRV','CYP','CZE','DNK','EST','FIN','FRA','DEU','GRC','HUN','IRL','ITA','LVA','LTU','LUX','MLT','NLD','POL','PRT','ROU','SVK','SVN','ESP','SWE'];
+const CUR={BRA:'BRL',PRY:'PYG',ARG:'ARS',URY:'UYU',CHL:'CLP',BOL:'BOB',PER:'PEN',COL:'COP',MEX:'MXN',CHN:'CNY',JPN:'JPY',KOR:'KRW',IND:'INR',GBR:'GBP',CHE:'CHF',CAN:'CAD'};EU.forEach(c=>CUR[c]='EUR');
+const PORTS=[['Shanghai',31.23,121.49],['Singapura',1.26,103.84],['Ningbo-Zhoushan',29.87,121.55],['Shenzhen',22.5,113.9],['Qingdao',36.07,120.32],['Guangzhou',22.75,113.6],['Busan',35.1,129.04],['Tianjin',38.98,117.75],['Hong Kong',22.3,114.17],['Kaohsiung',22.61,120.28],['Tóquio',35.62,139.78],['Port Klang',3.0,101.39],['Tanjung Pelepas',1.36,103.55],['Colombo',6.95,79.84],['Mumbai (JNPT)',18.95,72.95],['Jebel Ali',25.01,55.06],['Rotterdam',51.95,4.13],['Antuérpia',51.26,4.4],['Hamburgo',53.54,9.97],['Algeciras',36.13,-5.44],['Valência',39.44,-0.32],['Pireu',37.94,23.63],['Durban',-29.87,31.03],['Los Angeles/Long Beach',33.74,-118.24],['Nova York/NJ',40.67,-74.04],['Savannah',32.08,-81.09],['Houston',29.73,-95.27],['Manzanillo (MX)',19.05,-104.3],['Colón/Balboa',9.35,-79.9],['Cartagena',10.4,-75.53],['Callao',-12.05,-77.15],['San Antonio (CL)',-33.59,-71.62],['Santos',-23.96,-46.31],['Paranaguá',-25.5,-48.52],['Itajaí/Navegantes',-26.9,-48.66],['Rio Grande',-32.06,-52.1],['Suape',-8.39,-34.96],['Buenos Aires',-34.58,-58.37],['Rosário',-32.95,-60.63],['Montevidéu',-34.9,-56.21],['Nueva Palmira',-33.88,-58.42]];
+const PORTS_PY=[['Asunción',-25.28,-57.64],['Villeta',-25.5,-57.56],['San Antonio (PY)',-25.42,-57.55],['Concepción',-23.41,-57.43],['Pilar',-26.86,-58.3],['Encarnación',-27.33,-55.87],['Ciudad del Este (Hernandarias)',-25.51,-54.62]];
+const HIDRO=[[[-57.68,-16.07],[-57.65,-19.0],[-58.17,-20.23],[-57.43,-23.41],[-57.64,-25.28],[-58.3,-26.86],[-58.6,-27.3],[-58.83,-27.47],[-60.7,-31.63],[-60.63,-32.95],[-58.42,-33.88]],[[-58.6,-27.3],[-56.69,-27.58],[-55.87,-27.33],[-54.59,-25.41]]];
+const S={mode:0,year:2024,c:'PRY',a:'BRA',b:'PRY',p:'8502',who:0,sec:-1,nextB:false,cmp:[],imp:'PRY',expo:'PRY',dq:'',dc:null,calc:{dest:'PRY',orig:'CHN',p:'850213',fob:50000,frete:3000,seg:0.5,qty:1,ipi:0,icms:18,pis:2.1,cofins:9.65,iva:10,out:0,desp:0}};
+let META,NAMES,WORLD,FX,DNCP,byIso={},byGeo={},features,path,proj,zoomB,gMap,gArcs,gPorts,cache={},showPorts=false;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=k=>String(k).padStart(6,'0');
 const cn=i=>byIso[i]?byIso[i].n[LI()]:i;
 const pn=k=>{k=pad(k);const x=NAMES&&NAMES.h6[k];return x?x[LI()]:k;};
 const hn=k=>{const x=NAMES&&NAMES.h4[k];return x?x[LI()]:k;};
+const anyName=p=>p.length===4?hn(p):pn(p);
+const code=p=>p.length===4?p:p.slice(0,4)+'.'+p.slice(4);
 const loc=()=>({pt:'pt-BR',es:'es-PY',en:'en-US'})[L];
-function money(vk){const u=vk*1000;const f=(x,d)=>x.toLocaleString(loc(),{maximumFractionDigits:d});const U=({pt:['bi','mi','mil'],es:['mil M','M','mil'],en:['bn','M','k']})[L];
-if(u>=1e9)return'US$ '+f(u/1e9,1)+' '+U[0];if(u>=1e6)return'US$ '+f(u/1e6,1)+' '+U[1];if(u>=1e3)return'US$ '+f(u/1e3,0)+' '+U[2];return'US$ '+f(u,0);}
+const num=(x,d=0)=>(+x).toLocaleString(loc(),{maximumFractionDigits:d});
+function money(vk,cur='US$'){const u=vk*1000;const U=({pt:['bi','mi','mil'],es:['mil M','M','mil'],en:['bn','M','k']})[L];const a=Math.abs(u),s=u<0?'−':'';
+if(a>=1e12&&cur!=='US$')return s+cur+' '+num(a/1e12,2)+' '+X('tri','B','tn');if(a>=1e9)return s+cur+' '+num(a/1e9,1)+' '+U[0];if(a>=1e6)return s+cur+' '+num(a/1e6,1)+' '+U[1];if(a>=1e3)return s+cur+' '+num(a/1e3,0)+' '+U[2];return s+cur+' '+num(a,0);}
+const fx2=(v,d)=>(+v).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});const usd=v=>'US$ '+fx2(v,2);
 const pct=(a,b)=>b?((a-b)/b*100):null;
-const pctTxt=x=>x==null?'':`<i class="${x>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${Math.abs(x).toLocaleString(loc(),{maximumFractionDigits:1})}%</i>`;
+const pctTxt=x=>x==null||!isFinite(x)?'':`<i class="${x>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${num(Math.abs(x),1)}%</i>`;
 const yi=()=>META.y.indexOf(S.year);
 async function J(u){if(cache[u])return cache[u];const r=await fetch(u);if(!r.ok)throw new Error(u);const j=await r.json();cache[u]=j;return j;}
+const JS=async u=>{try{return await J(u);}catch(e){return null;}};
 function dark(){const a=document.documentElement.dataset.theme;return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
 function ramp(){return dark()?['#3a2a24','#4fc1c6']:['#f6d2c8','#0d7680'];}
+const newsUrl=q=>`https://news.google.com/search?q=${encodeURIComponent(q)}&${X('hl=pt-BR&gl=BR&ceid=BR:pt-419','hl=es-419&gl=PY&ceid=PY:es-419','hl=en-US&gl=US&ceid=US:en')}`;
+const wfm=iso=>`https://www.worldfoodmap.org/countries/${iso.toLowerCase()}`;
 
 /* ---------- mapa ---------- */
 function initMap(world){
 const svg=d3.select('#map');features=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
 proj=d3.geoNaturalEarth1().fitExtent([[6,6],[954,494]],{type:'FeatureCollection',features});path=d3.geoPath(proj);
-const root=svg.append('g');root.append('path').attr('d',path({type:'Sphere'})).attr('fill','transparent');
-gMap=root.append('g');gArcs=root.append('g');
+const root=svg.append('g');gMap=root.append('g');gPorts=root.append('g').style('display','none');gArcs=root.append('g');
 gMap.selectAll('path').data(features).join('path').attr('class','land').attr('d',path)
 .on('mousemove',(e,f)=>tipShow(e,f)).on('mouseleave',()=>$('tip').style.display='none')
 .on('click',(e,f)=>{const c=byGeo[f.id];if(c)clickCountry(c.c);});
-zoomB=d3.zoom().scaleExtent([1,10]).translateExtent([[0,0],[960,500]]).on('zoom',e=>root.attr('transform',e.transform));
+HIDRO.forEach(line=>gPorts.append('path').attr('class','hidro').attr('d',path({type:'LineString',coordinates:line})));
+[[PORTS,'port'],[PORTS_PY,'port portpy']].forEach(([list,cls])=>list.forEach(([n,la,lo])=>{const p=proj([lo,la]);gPorts.append('circle').attr('class',cls).attr('cx',p[0]).attr('cy',p[1]).attr('r',3.2).append('title').text('⚓ '+n);}));
+zoomB=d3.zoom().scaleExtent([1,12]).translateExtent([[0,0],[960,500]]).on('zoom',e=>{root.attr('transform',e.transform);gPorts.selectAll('circle').attr('r',3.2/Math.sqrt(e.transform.k));});
 svg.call(zoomB);
 $('zi').onclick=()=>svg.transition().call(zoomB.scaleBy,1.6);$('zo').onclick=()=>svg.transition().call(zoomB.scaleBy,1/1.6);$('zr').onclick=()=>svg.transition().call(zoomB.transform,d3.zoomIdentity);
+$('zp').onclick=()=>{showPorts=!showPorts;$('zp').setAttribute('aria-pressed',showPorts);gPorts.style('display',showPorts?null:'none');if(showPorts&&S.mode!==4){}};
 const mb=$('mapbox');$('zf').onclick=async()=>{const on=document.fullscreenElement||mb.classList.contains('full');if(on){if(document.fullscreenElement)await document.exitFullscreen();else mb.classList.remove('full');return;}if(mb.requestFullscreen){try{await mb.requestFullscreen();return;}catch(e){}}mb.classList.add('full');};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mb.classList.remove('full');});}
 let tipVal=()=>'';
 function tipShow(e,f){const c=byGeo[f.id];const box=$('mapbox').getBoundingClientRect();const tp=$('tip');
 tp.innerHTML=`<b>${esc(c?cn(c.c):(f.properties.name||''))}</b>${c?'<br>'+tipVal(c.c):''}`;tp.style.display='block';
-let x=e.clientX-box.left+12,y=e.clientY-box.top+12;if(x>box.width-200)x-=220;tp.style.left=x+'px';tp.style.top=y+'px';}
-function paint(values,legendTitle){const vs=Object.values(values).filter(v=>v>0);const [c0,c1]=ramp();
-const mx=d3.max(vs)||1,mn=Math.max(d3.min(vs)||1,mx/1e5);
-const sc=d3.scaleLog().domain([mn,mx]).range([0,1]).clamp(true);const col=x=>d3.interpolateRgb(c0,c1)(Math.pow(sc(x),1.15));
-gMap.selectAll('path').style('fill',f=>{const c=byGeo[f.id];const v=c?values[c.c]:0;return v>0?col(v):null;});
-$('legend').innerHTML=`${esc(legendTitle)}<div class="ramp" style="background:linear-gradient(90deg,${c0},${c1})"></div><div class="lr"><span>${money(mn)}</span><span>${money(mx)}</span></div>`;}
+let x=e.clientX-box.left+12,y=e.clientY-box.top+12;if(x>box.width-220)x-=240;tp.style.left=x+'px';tp.style.top=y+'px';}
+function paint(values,legendTitle,fmt=money,lin=false){const vs=Object.values(values).filter(v=>v>0);const [c0,c1]=ramp();
+const mx=d3.max(vs)||1,mn=lin?0:Math.max(d3.min(vs)||1,mx/1e5);
+const sc=lin?d3.scaleLinear().domain([0,mx]).range([0,1]).clamp(true):d3.scaleLog().domain([mn,mx]).range([0,1]).clamp(true);const col=x=>d3.interpolateRgb(c0,c1)(Math.pow(sc(Math.max(x,lin?0:mn)),1.1));
+gMap.selectAll('path').style('fill',f=>{const c=byGeo[f.id];const v=c?values[c.c]:undefined;return v!=null&&(v>0||lin&&v===0&&values[c.c]!==undefined)?col(v):null;});
+$('legend').innerHTML=`${esc(legendTitle)}<div class="ramp" style="background:linear-gradient(90deg,${c0},${c1})"></div><div class="lr"><span>${fmt(mn)}</span><span>${fmt(mx)}</span></div>`;}
 function marks(a,b){gMap.selectAll('path').classed('sel',f=>byGeo[f.id]&&byGeo[f.id].c===a).classed('selb',f=>byGeo[f.id]&&byGeo[f.id].c===b);}
 const cent={};function ctr(iso){if(cent[iso])return cent[iso];const c=byIso[iso];if(!c)return null;const f=features.find(f=>f.id===c.g);if(!f)return null;
 let g=f;if(f.geometry.type==='MultiPolygon'){const polys=f.geometry.coordinates.map(p=>({type:'Polygon',coordinates:p}));g=polys.sort((x,y)=>d3.geoArea(y)-d3.geoArea(x))[0];}
 const p=proj(d3.geoCentroid(g));cent[iso]=p;return p;}
-function arcs(list,to){/* list: [[from,value]] */gArcs.selectAll('*').remove();const T0=ctr(to);if(!T0)return;const mx=d3.max(list,d=>d[1])||1;
-list.forEach(([fr,v])=>{const F=ctr(fr);if(!F)return;const dx=T0[0]-F[0],dy=T0[1]-F[1],d=Math.hypot(dx,dy);const mx2=(F[0]+T0[0])/2-dy*.25,my2=(F[1]+T0[1])/2+dx*.25-d*.08;
-gArcs.append('path').attr('class','arc').attr('d',`M${F[0]},${F[1]} Q${mx2},${my2} ${T0[0]},${T0[1]}`).attr('stroke-width',1+4*Math.sqrt(v/mx)).append('title').text(cn(fr)+' → '+cn(to)+': '+money(v));
+function arcs(list,to,bend=.25){gArcs.selectAll('*').remove();const T0=ctr(to);if(!T0)return;const mx=d3.max(list,d=>d[1])||1;
+list.forEach(([fr,v])=>{const F=ctr(fr);if(!F)return;const dx=T0[0]-F[0],dy=T0[1]-F[1],d=Math.hypot(dx,dy);
+gArcs.append('path').attr('class','arc').attr('d',`M${F[0]},${F[1]} Q${(F[0]+T0[0])/2-dy*bend},${(F[1]+T0[1])/2+dx*bend-d*.08} ${T0[0]},${T0[1]}`).attr('stroke-width',1+4*Math.sqrt(v/mx)).append('title').text(cn(fr)+' → '+cn(to)+': '+money(v));
 gArcs.append('circle').attr('cx',F[0]).attr('cy',F[1]).attr('r',2.5).attr('fill','var(--cl)');});}
+
+/* ---------- gráficos ---------- */
+function lineChart(el,labels,series,fmt=money){const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:62,r:10,t:10,b:22};
+const all=series.flatMap(s=>s.v).filter(v=>v!=null);const mx=d3.max(all)||1;const x=d3.scalePoint().domain(labels).range([m.l,W-m.r]);const y=d3.scaleLinear().domain([0,mx*1.05]).nice(4).range([H-m.b,m.t]);
+const every=Math.ceil(labels.length/(W<420?5:10));
+let s=`<svg viewBox="0 0 ${W} ${H}">`;y.ticks(4).forEach(t=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${esc(fmt(t).replace('US$ ',''))}</text>`;});
+labels.forEach((l,i)=>{if(i%every===0||i===labels.length-1)s+=`<text x="${x(l)}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`;});
+series.forEach(se=>{const pts=labels.map((l,i)=>se.v[i]==null?null:[x(l),y(se.v[i])]);const d=pts.reduce((a,p,i)=>p?a+(a&&pts[i-1]?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1):a,'');
+s+=`<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2.2" stroke-linejoin="round"/>`;const lp=pts.filter(Boolean).pop();if(lp)s+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="3" fill="${se.c}"/>`;});
+el.innerHTML=s+'</svg>';};const ro=new ResizeObserver(draw);ro.observe(el);draw();}
+function barChart(el,labels,vals,fmt=money,color='var(--teal)'){const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:62,r:6,t:8,b:22};const mx=d3.max(vals)||1;
+const x=d3.scaleBand().domain(labels).range([m.l,W-m.r]).padding(.2);const y=d3.scaleLinear().domain([0,mx*1.05]).nice(4).range([H-m.b,m.t]);const every=Math.ceil(labels.length/(W<420?6:12));
+let s=`<svg viewBox="0 0 ${W} ${H}">`;y.ticks(4).forEach(t=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${esc(fmt(t).replace(/^(US\$|₲|R\$) /,''))}</text>`;});
+labels.forEach((l,i)=>{s+=`<rect x="${x(l)}" y="${y(vals[i]||0)}" width="${x.bandwidth()}" height="${H-m.b-y(vals[i]||0)}" fill="${color}" rx="2"><title>${esc(l)}: ${esc(fmt(vals[i]||0))}</title></rect>`;if(i%every===0)s+=`<text x="${x(l)+x.bandwidth()/2}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`;});
+el.innerHTML=s+'</svg>';};const ro=new ResizeObserver(draw);ro.observe(el);draw();}
+const legendHTML=series=>`<div class="lg">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`;
 
 /* ---------- busca ---------- */
 function searchBox(el,ph,items,onPick){el.innerHTML=`<input class="inp" type="search" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"><div class="dd" role="listbox"></div>`;
@@ -219,102 +253,256 @@ inp.oninput=()=>{const q=norm(inp.value.trim());hl=-1;if(q.length<2){res=[];draw
 inp.onkeydown=e=>{if(e.key==='ArrowDown'){hl=Math.min(hl+1,res.length-1);draw();e.preventDefault();}else if(e.key==='ArrowUp'){hl=Math.max(hl-1,0);draw();e.preventDefault();}else if(e.key==='Enter'){pick(hl<0?0:hl);}else if(e.key==='Escape'){res=[];draw();}};
 inp.onblur=()=>setTimeout(()=>{res=[];draw();},150);}
 const countryItems=(q,norm)=>META.countries.filter(c=>c.n.some(n=>norm(n).includes(q))||c.c.toLowerCase()===q).sort((a,b)=>b.im[2]-a.im[2]).map(c=>({id:c.c,t:cn(c.c),s:c.c}));
-const SYN={cadeira:'9401',cadeiras:'9401',silla:'9401',sillas:'9401',chair:'9401',assento:'9401',gerador:'8502',geradores:'8502',generador:'8502',generator:'8502',onibus:'8702',omnibus:'8702',bus:'8702',caminhao:'8704',camion:'8704',truck:'8704',celular:'851713',smartphone:'851713',soja:'1201',soybean:'1201',diesel:'2710',gasolina:'2710',combustivel:'2710',combustible:'2710',fertilizante:'3105',adubo:'3105',pneu:'4011',neumatico:'4011',tire:'4011',carro:'8703',auto:'8703',car:'8703',chassi:'8706',chasis:'8706',computador:'8471',notebook:'847130',medicamento:'3004',remedio:'3004',trigo:'1001',milho:'1005',maiz:'1005',carne:'0201',arroz:'1006',cerveja:'2203',cerveza:'2203',ar_condicionado:'8415',acondicionado:'8415',painel:'854143',solar:'854143',bateria:'8507',cimento:'2523',cemento:'2523',aco:'7208',acero:'7208'};
-let PIDX=null;function productItems(q,norm){if(!PIDX){PIDX=[];for(const k in NAMES.h4)PIDX.push({id:k,n:NAMES.h4[k].map(norm),w:0});for(const k in NAMES.h6)PIDX.push({id:k,n:NAMES.h6[k].map(norm),w:(WORLD[k]||[0,0,0])[2]});
+let PIDX=null;function productItems(q,norm){if(!NAMES)return[];if(!PIDX){PIDX=[];for(const k in NAMES.h4)PIDX.push({id:k,n:NAMES.h4[k].map(norm),w:0});for(const k in NAMES.h6)PIDX.push({id:k,n:NAMES.h6[k].map(norm),w:(WORLD[k]||[0,0,0])[2]});
 const w4={};for(const k in WORLD){const h=k.slice(0,4);w4[h]=(w4[h]||0)+WORLD[k][2];}PIDX.forEach(p=>{if(p.id.length===4)p.w=w4[p.id]||0;});}
 const qd=q.replace(/[.\s]/g,'');const isCode=/^\d{2,6}$/.test(qd);
 const syn=Object.entries(SYN).filter(([w])=>w.startsWith(q)||q.startsWith(w)).map(([,c])=>c);
 const wb=new RegExp('(^|[^a-z0-9])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const sc=p=>syn.includes(p.id)?9:(p.n.some(n=>n.startsWith(q))?3:(p.n.some(n=>wb.test(n))?2:1));
-return PIDX.filter(p=>isCode?p.id.startsWith(qd):(syn.includes(p.id)||p.n.some(n=>n.includes(q)))).map(p=>(p.s=isCode?0:sc(p),p)).sort((a,b)=>isCode?(a.id.length-b.id.length||b.w-a.w):(b.s-a.s||(a.id.length-b.id.length)||b.w-a.w)).map(p=>({id:p.id,t:(p.id.length===4?hn(p.id):pn(p.id)),s:`${t('hs')} ${p.id.length===4?p.id:p.id.slice(0,4)+'.'+p.id.slice(4)} · ${money(p.w)} (${META.y[2]})`}));}
+return PIDX.filter(p=>isCode?p.id.startsWith(qd):(syn.includes(p.id)||p.n.some(n=>n.includes(q)))).map(p=>(p.s=isCode?0:sc(p),p)).sort((a,b)=>isCode?(a.id.length-b.id.length||b.w-a.w):(b.s-a.s||(a.id.length-b.id.length)||b.w-a.w)).map(p=>({id:p.id,t:anyName(p.id),s:`${X('SH','SA','HS')} ${code(p.id)} · ${money(p.w)} (${META.y[2]})`}));}
+
+/* ---------- utilidades de painel ---------- */
+function rowsHTML(list,total){const mx=d3.max(list,r=>r.v)||1;return `<div class="rows">${list.map((r,i)=>`<button class="row${r.warn?' warn':''}${r.act?'':' na'}" ${r.act?`data-act="${esc(r.act)}"`:'tabindex="-1"'}><span class="n">${i+1}</span><span class="t">${esc(r.t)}${r.s?`<small>${esc(r.s)}</small>`:''}</span><span class="v">${r.vt??money(r.v)}${r.x?`<small>${r.x}</small>`:(total?`<small>${num(r.v/total*100,1)}%</small>`:'')}</span><span class="b"><i style="width:${(r.v/mx*100).toFixed(1)}%"></i></span></button>`).join('')}</div>`;}
+function bindActs(root){root.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.preventDefault();const [m,x,y,z]=b.dataset.act.split('|');
+if(m==='p'){S.mode=2;S.p=x;}else if(m==='c'){S.mode=0;S.c=x;}else if(m==='b'){S.mode=1;S.a=x;S.b=y;}else if(m==='calc'){S.mode=4;if(x)S.calc.p=x;if(y)S.calc.dest=y;if(z)S.calc.orig=z;}else if(m==='cmp'){if(!S.cmp.includes(x)&&x!==S.c&&S.cmp.length<2)S.cmp.push(x);}else if(m==='uncmp'){S.cmp=S.cmp.filter(c=>c!==x);}else if(m==='dc'){S.mode=3;S.dc=x;}
+go();if(!['cmp','uncmp','dc'].includes(m))window.scrollTo({top:0,behavior:'smooth'});});}
+function csv(name,head,rows){const s=[head,...rows].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'}));a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove();}
+function shareBtn(){return `<button class="btn" data-share>${X('Copiar link','Copiar enlace','Copy link')}</button>`;}
+function bindShare(root){root.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent=X('Link copiado!','¡Enlace copiado!','Link copied!');}catch(e){prompt('',location.href);}});}
+const ext=(href,txt)=>`<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>`;
+function charts(root){root.querySelectorAll('[data-chart]').forEach(el=>{const d=JSON.parse(el.dataset.chart);if(d.type==='bar')barChart(el,d.l,d.v,d.cur?(v=>money(v,d.cur)):money,d.c);else lineChart(el,d.l,d.s);});}
+const chartDiv=obj=>`<div class="chart" data-chart='${esc(JSON.stringify(obj))}'></div>`;
+async function tariffOf(iso,p){const t=await JS(`data/t/${p.slice(0,4)}.json`);if(!t)return null;const code=EU.includes(iso)?'EUN':iso;
+const yr=t._y&&t._y[code];if(p.length===6){const r=t[p]&&t[p][code];return r==null?null:{r,y:yr};}
+const rs=Object.keys(t).filter(k=>k!=='_y'&&t[k][code]!=null).map(k=>t[k][code]);return rs.length?{r:d3.mean(rs),y:yr,avg:true}:null;}
 
 /* ---------- controles ---------- */
-function renderChrome(){document.documentElement.lang=({pt:'pt-BR',es:'es-PY',en:'en'})[L];document.title=t('h1');
-$('h1').textContent=t('h1');$('fsh').textContent=t('fsh');$('lead').textContent=t('lead');$('src').textContent=t('src');
+const MODES=()=>[X('O que cada país compra','Qué compra cada país','What each country buys'),X('Entre países','Entre países','Between countries'),X('Por produto','Por producto','By product'),X('Compras públicas PY','Compras públicas PY','Paraguay public procurement'),X('Custo de importação','Costo de importación','Import cost')];
+function renderChrome(){document.documentElement.lang=({pt:'pt-BR',es:'es-PY',en:'en'})[L];
+const h1=X('Quem compra o quê no mundo','Quién compra qué en el mundo','Who buys what around the world');document.title=h1;$('h1').textContent=h1;
+$('lead').textContent=X('Comércio de bens de 226 países: o que cada país compra, o que compram entre si, quem compra cada produto, tarifas, preços por origem, custo de importação e compras públicas do Paraguai.','Comercio de bienes de 226 países: qué compra cada país, qué se compran entre sí, quién compra cada producto, aranceles, precios por origen, costo de importación y compras públicas del Paraguay.','Goods trade of 226 countries: what each country buys, bilateral trade, who buys each product, tariffs, prices by origin, landed cost and Paraguay public procurement.');
+$('src').textContent=X('Fontes: CEPII-BACI V202601 (UN Comtrade), 1995–2024 · Comex Stat/MDIC (Brasil, mensal) · WITS-UNCTAD TRAINS (tarifas) · DNCP Paraguai (OCDS) · ExchangeRate-API (câmbio) · NCM Siscomex e NCM 2022 Paraguai (nomes).','Fuentes: CEPII-BACI V202601 (UN Comtrade), 1995–2024 · Comex Stat/MDIC (Brasil, mensual) · WITS-UNCTAD TRAINS (aranceles) · DNCP Paraguay (OCDS) · ExchangeRate-API (tipo de cambio) · NCM Siscomex y NCM 2022 Paraguay (nombres).','Sources: CEPII-BACI V202601 (UN Comtrade), 1995–2024 · Comex Stat/MDIC (Brazil, monthly) · WITS-UNCTAD TRAINS (tariffs) · DNCP Paraguay (OCDS) · ExchangeRate-API (FX) · NCM Siscomex and NCM 2022 Paraguay (names).');
+$('fsh').textContent=X('Dica: toque em ⛶ para tela cheia, gire o celular e use dois dedos para dar zoom. ⚓ mostra portos e a hidrovia.','Tip: tocá ⛶ para pantalla completa, girá el celular y usá dos dedos para hacer zoom. ⚓ muestra puertos y la hidrovía.','Tip: tap ⛶ for full screen, rotate your phone and pinch to zoom. ⚓ shows ports and the waterway.');
+$('favs').textContent='★ '+X('Favoritos','Favoritos','Favourites');$('favadd').textContent='☆ '+X('Salvar','Guardar','Save');
 document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
-$('modes').innerHTML=t('m').map((m,i)=>`<button role="tab" aria-selected="${i===S.mode}" data-m="${i}">${esc(m)}</button>`).join('');
+$('modes').innerHTML=MODES().map((m,i)=>`<button role="tab" aria-selected="${i===S.mode}" data-m="${i}">${esc(m)}</button>`).join('');
 $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;go();});
-const yearSel=`<label>${t('year')}<select id="ysel">${META.y.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select></label>`;
+const yearSel=`<label>${X('Ano','Año','Year')}<select id="ysel">${META.y.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select></label>`;
 const bar=$('bar');const chips=$('chips');chips.innerHTML='';
-if(S.mode===0){bar.innerHTML=`<div class="srch" id="sc"></div>${yearSel}<label>${t('sec')}<select id="ssel"><option value="-1">${t('all')}</option>${SECN.map((s,i)=>`<option value="${i}" ${i===S.sec?'selected':''}>${esc(s[LI()])}</option>`).join('')}</select></label>`;
-searchBox($('sc'),t('search'),countryItems,c=>{S.c=c;go();});$('ssel').onchange=e=>{S.sec=+e.target.value;go();};}
-if(S.mode===1){bar.innerHTML=`<div class="srch" id="sa"></div><div class="srch" id="sb"></div><button class="btn" id="swap">⇄ ${t('swap')}</button>`;
-searchBox($('sa'),t('a')+': '+cn(S.a),countryItems,c=>{S.a=c;go();});searchBox($('sb'),t('b')+': '+cn(S.b),countryItems,c=>{S.b=c;go();});$('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];go();};}
-if(S.mode===2){bar.innerHTML=`<div class="srch" id="sp"></div>${yearSel}<div class="seg" role="group">${t('who').map((w,i)=>`<button data-w="${i}" aria-pressed="${i===S.who}">${esc(w)}</button>`).join('')}</div>`;
-searchBox($('sp'),t('psearch'),productItems,p=>{S.p=p;go();});bar.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.who=+b.dataset.w;go();});
-chips.innerHTML=`<span style="font-size:13px;color:var(--mu);align-self:center">${t('sug')}</span>`+SUG.map(s=>`<button data-p="${s[0]}">${esc(s[1][LI()])}</button>`).join('');chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.p=b.dataset.p;go();});}
+if(S.mode===0){bar.innerHTML=`<div class="srch" id="sc"></div>${yearSel}<label>${X('Setor','Sector','Sector')}<select id="ssel"><option value="-1">${X('Todos os setores','Todos los sectores','All sectors')}</option>${SECN.map((s,i)=>`<option value="${i}" ${i===S.sec?'selected':''}>${esc(s[LI()])}</option>`).join('')}</select></label>`;
+searchBox($('sc'),X('Buscar país','Buscar país','Search country'),countryItems,c=>{S.c=c;S.cmp=S.cmp.filter(x=>x!==c);go();});$('ssel').onchange=e=>{S.sec=+e.target.value;go();};
+if(S.cmp.length)chips.innerHTML=`<span style="font-size:13px;color:var(--mu);align-self:center">${X('Comparando:','Comparando:','Comparing:')}</span>`+S.cmp.map(c=>`<button class="on" data-act="uncmp|${c}">${esc(cn(c))} ✕</button>`).join('');}
+if(S.mode===1){bar.innerHTML=`<div class="srch" id="sa"></div><div class="srch" id="sb"></div><button class="btn" id="swap">⇄ ${X('Trocar','Intercambiar','Swap')}</button>`;
+searchBox($('sa'),X('País A','País A','Country A')+': '+cn(S.a),countryItems,c=>{S.a=c;go();});searchBox($('sb'),X('País B','País B','Country B')+': '+cn(S.b),countryItems,c=>{S.b=c;go();});$('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];go();};}
+if(S.mode===2){bar.innerHTML=`<div class="srch" id="sp"></div>${yearSel}<div class="seg" role="group">${[X('Quem compra','Quién compra','Who buys'),X('Quem vende','Quién vende','Who sells'),X('Tarifas','Aranceles','Tariffs')].map((w,i)=>`<button data-w="${i}" aria-pressed="${i===S.who}">${esc(w)}</button>`).join('')}</div>`;
+searchBox($('sp'),X('Buscar produto ou código SH (ex.: geradores, 8502, soja)','Buscar producto o código SA (ej.: grupos electrógenos, 8502, soja)','Search product or HS code (e.g. generating sets, 8502, soybeans)'),productItems,p=>{S.p=p;go();});bar.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.who=+b.dataset.w;go();});
+chips.innerHTML=`<span style="font-size:13px;color:var(--mu);align-self:center">${X('Sugestões:','Sugerencias:','Suggestions:')}</span>`+SUG.map(s=>`<button data-p="${s[0]}">${esc(s[1][LI()])}</button>`).join('');chips.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.p=b.dataset.p;go();});}
+if(S.mode===3){bar.innerHTML=`<div class="srch" id="sd"><input class="inp" type="search" id="dq" placeholder="${esc(X('Buscar item comprado pelo governo (ex.: cadeira, toner, gerador)','Buscar ítem comprado por el Estado (ej.: silla, tóner, generador)','Search item bought by the government (e.g. chair, toner, generator)'))}" value="${esc(S.dq)}"></div>`;
+const dq=$('dq');let tm;dq.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.dq=dq.value;S.dc=null;mode3();},250);};}
+if(S.mode===4)bar.innerHTML='';
+bindActs(chips);
 const ys=$('ysel');if(ys)ys.onchange=e=>{S.year=+e.target.value;go();};}
-function clickCountry(c){if(S.mode===0){S.c=c;}else if(S.mode===1){if(!S.nextB){S.a=c;S.nextB=true;}else{S.b=c;S.nextB=false;}}else{S.mode=0;S.c=c;}go();}
-function rowsHTML(list,total){const mx=d3.max(list,r=>r.v)||1;return `<div class="rows">${list.map((r,i)=>`<button class="row" ${r.act?`data-act="${esc(r.act)}"`:''}><span class="n">${i+1}</span><span class="t">${esc(r.t)}${r.s?`<small>${esc(r.s)}</small>`:''}</span><span class="v">${money(r.v)}${r.x?`<small>${r.x}</small>`:(total?`<small>${(r.v/total*100).toLocaleString(loc(),{maximumFractionDigits:1})}%</small>`:'')}</span><span class="b"><i style="width:${(r.v/mx*100).toFixed(1)}%"></i></span></button>`).join('')}</div>`;}
-function bindActs(root){root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const [m,x,y]=b.dataset.act.split('|');if(m==='p'){S.mode=2;S.p=x;}else if(m==='c'){S.mode=0;S.c=x;}else if(m==='b'){S.mode=1;S.a=x;S.b=y;}go();window.scrollTo({top:0,behavior:'smooth'});});}
-function csv(name,head,rows){const s=[head,...rows].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'}));a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove();}
-function shareBtn(){return `<button class="btn" data-share>${t('link')}</button>`;}
-function bindShare(root){const b=root.querySelector('[data-share]');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent=t('copied');}catch(e){prompt('',location.href);}};}
+function clickCountry(c){if(S.mode===0){S.c=c;S.cmp=S.cmp.filter(x=>x!==c);}else if(S.mode===1){if(!S.nextB){S.a=c;S.nextB=true;}else{S.b=c;S.nextB=false;}}else if(S.mode===2){S.imp=c;S.expo=S.who===1?c:S.expo;}else if(S.mode===4){S.calc.dest=c;}else{S.mode=0;S.c=c;}go();}
 
-/* ---------- modo 1 ---------- */
+/* ---------- modo 0: país ---------- */
 async function mode0(){const c=byIso[S.c]?S.c:'PRY';S.c=c;const C=byIso[c],y=yi();
-const vals={};META.countries.forEach(x=>vals[x.c]=x.im[y]);paint(vals,t('legend'));tipVal=i=>money(byIso[i].im[y]);marks(c);
-const d=await J(`data/c/${c}.json`);const Y=String(S.year);
+const vals={};META.countries.forEach(x=>vals[x.c]=x.im[y]);paint(vals,X('Importações (US$)','Importaciones (US$)','Imports (US$)'));tipVal=i=>money(byIso[i].im[y]);marks(c);
+const [d,LC,BRm]=await Promise.all([J(`data/c/${c}.json`),JS('data/long/c.json'),JS('data/br/countries.json')]);const Y=String(S.year);
 let ti=(d.ti&&d.ti[Y]||[]);if(S.sec>=0)ti=ti.filter(r=>secOf(r[0])===S.sec);
 const sup=(d.sup&&d.sup[Y]||[]);arcs(sup.slice(0,10).map(r=>[r[0],r[1]]),c);
 const im=C.im[y],ex=C.ex[y],pim=y?C.im[y-1]:null,pex=y?C.ex[y-1]:null;
 const sec=(d.sec&&d.sec[Y]||[]).map((v,i)=>({i,v})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
-$('panel').innerHTML=`<div class="card wide"><h2>${esc(cn(c))}</h2><p class="sub">${S.year}${S.sec>=0?' · '+esc(SECN[S.sec][LI()]):''}</p>
-<div class="kpis"><div class="kpi"><span>${t('imp')}</span><b>${money(im)}</b>${pctTxt(pct(im,pim))}</div><div class="kpi"><span>${t('exp')}</span><b>${money(ex)}</b>${pctTxt(pct(ex,pex))}</div><div class="kpi"><span>${t('bal')}</span><b class="${ex-im>=0?'up':'dn'}">${ex-im<0?'−':''}${money(Math.abs(ex-im))}</b></div></div></div>
-${c==='PRY'?`<p class="note">${t('py')}</p>`:''}
-<div class="card"><h3>${t('topP')}</h3>${ti.length?rowsHTML(ti.slice(0,20).map(r=>({t:pn(r[0]),s:`${t('hs')} ${pad(r[0]).slice(0,4)}.${pad(r[0]).slice(4)}${r[2]>0?' · '+Math.round(r[1]*1000/r[2]).toLocaleString(loc())+' '+t('price'):''}`,v:r[1],act:`p|${pad(r[0])}`})),S.sec<0?im:null):`<p class="empty">—</p>`}</div>
-<div class="card"><h3>${t('topS')}</h3>${rowsHTML(sup.slice(0,15).map(r=>({t:cn(r[0]),v:r[1],act:`b|${c}|${r[0]}`})),im)}</div>
-<div class="card"><h3>${t('secs')}</h3>${rowsHTML(sec.map(r=>({t:SECN[r.i][LI()],v:r.v})),im)}</div>
-<div class="acts"><button class="btn" id="dl">${t('csv')}</button>${shareBtn()}</div>`;
-bindActs($('panel'));bindShare($('panel'));
+const topShare=sup[0]?sup[0][1]/im*100:0;
+let h=`<div class="card wide"><h2>${esc(cn(c))}</h2><p class="sub">${S.year}${S.sec>=0?' · '+esc(SECN[S.sec][LI()]):''}</p>
+<div class="kpis"><div class="kpi"><span>${X('Importações','Importaciones','Imports')}</span><b>${money(im)}</b>${pctTxt(pct(im,pim))}</div><div class="kpi"><span>${X('Exportações','Exportaciones','Exports')}</span><b>${money(ex)}</b>${pctTxt(pct(ex,pex))}</div><div class="kpi"><span>${X('Saldo','Saldo','Balance')}</span><b class="${ex-im>=0?'up':'dn'}">${money(ex-im)}</b></div><div class="kpi"><span>${X('Maior fornecedor','Mayor proveedor','Top supplier')}</span><b class="tx">${sup[0]?esc(cn(sup[0][0])):'—'}</b><i>${num(topShare,1)}% ${X('das compras','de las compras','of imports')}</i></div></div>
+<div class="acts" style="margin-top:10px">${S.cmp.length<2?`<button class="btn" id="addcmp">+ ${X('Comparar com outro país','Comparar con otro país','Compare with another country')}</button>`:''}${ext(newsUrl(X('importações ','importaciones ','imports ')+cn(c)),X('Notícias','Noticias','News'))}${ext(wfm(c),X('Alimentação no World Food Map','Alimentación en World Food Map','Diet on World Food Map'))}<button class="btn" data-act="calc||${c}|">${X('Calcular custo de importação','Calcular costo de importación','Import cost calculator')}</button></div></div>`;
+if(S.cmp.length)h+=await compareCard([c,...S.cmp]);
+if(c==='PRY')h+=`<p class="note">${X('No Paraguai, parte das compras é reexportada via Ciudad del Este e pela triangulação de fronteira. Os números oficiais podem não refletir todo o fluxo.','En Paraguay, parte de las compras se reexporta vía Ciudad del Este y por la triangulación de frontera. Las cifras oficiales pueden no reflejar todo el flujo.','In Paraguay, part of imports is re-exported via Ciudad del Este and border triangulation; official figures may miss part of the flow.')} <a href="#" data-act="dc|">${X('Ver compras públicas do Paraguai →','Ver compras públicas del Paraguay →','See Paraguay public procurement →')}</a></p>`;
+h+=`<div class="card"><h3>${X('O que mais compra','Lo que más compra','Top purchases')}</h3>${ti.length?rowsHTML(ti.slice(0,20).map(r=>({t:pn(r[0]),s:`${X('SH','SA','HS')} ${code(pad(r[0]))}${r[2]>0?' · '+num(r[1]*1000/r[2])+' US$/t':''}`,v:r[1],act:`p|${pad(r[0])}`})),S.sec<0?im:null):`<p class="empty">—</p>`}</div>`;
+h+=`<div class="card"><h3>${X('De quem compra','A quién le compra','Top suppliers')}</h3>${rowsHTML(sup.slice(0,15).map(r=>({t:cn(r[0]),v:r[1],act:`b|${c}|${r[0]}`})),im)}</div>`;
+if(d.dep&&d.dep.length)h+=`<div class="card"><h3>⚠ ${X('Dependência de um fornecedor','Dependencia de un proveedor','Single-supplier dependence')}</h3><p class="alert">${X(`${d.depn} produtos (acima de US$ 1 mi) vêm mais de 50% de um único país.`,`${d.depn} productos (más de US$ 1 M) vienen más del 50% de un solo país.`,`${d.depn} products (over US$ 1M) come over 50% from a single country.`)}</p>${rowsHTML(d.dep.slice(0,12).map(r=>({t:pn(r[0]),s:`${cn(r[2])} · ${num(r[3]*100,0)}%`,v:r[1],x:`${num(r[3]*100,0)}% ${esc(r[2])}`,act:`p|${pad(r[0])}`,warn:r[3]>=.8})))}</div>`;
+if(LC&&LC.im[c]){const s=[{n:X('Importações','Importaciones','Imports'),c:'#0d7680',v:LC.im[c]},{n:X('Exportações','Exportaciones','Exports'),c:'#990f3d',v:LC.ex[c]||[]}];
+h+=`<div class="card"><h3>${X('Evolução 1995–2024','Evolución 1995–2024','1995–2024 trend')}</h3>${chartDiv({l:LC.y.map(String),s})}${legendHTML(s)}<p class="sub" style="margin-top:6px">${X('Base BACI HS92 (pode diferir um pouco da HS22).','Base BACI HS92 (puede diferir un poco de la HS22).','BACI HS92 base (may differ slightly from HS22).')}</p></div>`;}
+if(BRm){const lab=BRm.months.map(m=>m.slice(2).replace('-','/'));
+if(c==='BRA'){const tot=BRm.months.map((_,i)=>Object.values(BRm.im).reduce((s,a)=>s+a[i],0));const totx=BRm.months.map((_,i)=>Object.values(BRm.ex).reduce((s,a)=>s+a[i],0));
+const s=[{n:X('Importações','Importaciones','Imports'),c:'#0d7680',v:tot},{n:X('Exportações','Exportaciones','Exports'),c:'#990f3d',v:totx}];
+const last12=Object.entries(BRm.im).map(([k,a])=>[k,a.slice(-12).reduce((x,y)=>x+y,0)]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+h+=`<div class="card"><h3>${X('Brasil mês a mês (Comex Stat)','Brasil mes a mes (Comex Stat)','Brazil month by month (Comex Stat)')}</h3><p class="sub">${X('Atualizado em','Actualizado el','Updated')} ${esc(BRm.updated)} · ${X('até','hasta','to')} ${esc(BRm.months.at(-1))}</p>${chartDiv({l:lab,s})}${legendHTML(s)}<h4>${X('Maiores fornecedores nos últimos 12 meses','Mayores proveedores en los últimos 12 meses','Top suppliers, last 12 months')}</h4>${rowsHTML(last12.map(([k,v])=>({t:cn(k),v,act:`b|BRA|${k}`})))}</div>`;}
+else if(BRm.im[c]||BRm.ex[c]){const a=BRm.im[c]||BRm.months.map(()=>0),b=BRm.ex[c]||BRm.months.map(()=>0);const s=[{n:X(`Brasil compra de ${cn(c)}`,`Brasil le compra a ${cn(c)}`,`Brazil buys from ${cn(c)}`),c:'#0d7680',v:a},{n:X(`Brasil vende para ${cn(c)}`,`Brasil le vende a ${cn(c)}`,`Brazil sells to ${cn(c)}`),c:'#990f3d',v:b}];
+h+=`<div class="card"><h3>${X('Comércio com o Brasil, mês a mês','Comercio con Brasil, mes a mes','Trade with Brazil, monthly')}</h3><p class="sub">Comex Stat · ${X('até','hasta','to')} ${esc(BRm.months.at(-1))}</p>${chartDiv({l:lab,s})}${legendHTML(s)}</div>`;}}
+h+=`<div class="card"><h3>${X('Compras por setor','Compras por sector','Purchases by sector')}</h3>${rowsHTML(sec.map(r=>({t:SECN[r.i][LI()],v:r.v})),im)}</div>`;
+h+=`<div class="acts"><button class="btn" id="dl">${X('Baixar CSV','Descargar CSV','Download CSV')}</button>${shareBtn()}</div>`;
+$('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('panel'));
+const ac=$('addcmp');if(ac){ac.outerHTML=`<div class="srch" id="cmps" style="max-width:300px"></div>`;searchBox($('cmps'),'+ '+X('Comparar com…','Comparar con…','Compare with…'),countryItems,x=>{if(x!==c&&!S.cmp.includes(x))S.cmp.push(x);go();});}
 $('dl').onclick=()=>csv(`importacoes_${c}_${S.year}`,['tipo','codigo','nome','valor_mil_usd','toneladas'],[...(d.ti[Y]||[]).map(r=>['produto',pad(r[0]),pn(r[0]),r[1],r[2]]),...sup.map(r=>['fornecedor',r[0],cn(r[0]),r[1],''])]);}
+async function compareCard(list){const y=yi(),Y=String(S.year);const ds=await Promise.all(list.map(c=>J(`data/c/${c}.json`)));
+const rows=[[X('Importações','Importaciones','Imports'),c=>money(byIso[c].im[y])],[X('Variação','Variación','Change'),c=>pctTxt(pct(byIso[c].im[y],y?byIso[c].im[y-1]:null))],[X('Exportações','Exportaciones','Exports'),c=>money(byIso[c].ex[y])],[X('Saldo','Saldo','Balance'),c=>money(byIso[c].ex[y]-byIso[c].im[y])]];
+const top=(d,k,n)=>(d[k]&&d[k][Y]||[]).slice(0,n);
+return `<div class="card wide"><h3>${X('Comparação','Comparación','Comparison')} · ${S.year}</h3><div class="scroll"><table class="t"><thead><tr><th></th>${list.map(c=>`<th>${esc(cn(c))}${c!==list[0]?` <button class="btn" style="min-height:28px;padding:0 8px" data-act="uncmp|${c}">✕</button>`:''}</th>`).join('')}</tr></thead><tbody>
+${rows.map(r=>`<tr><td>${r[0]}</td>${list.map(c=>`<td class="n">${r[1](c)}</td>`).join('')}</tr>`).join('')}
+<tr><td>${X('Top 5 produtos','Top 5 productos','Top 5 products')}</td>${ds.map(d=>`<td>${top(d,'ti',5).map(r=>`<a href="#" data-act="p|${pad(r[0])}">${esc(pn(r[0]).slice(0,60))}</a> <small>${money(r[1])}</small>`).join('<br>')}</td>`).join('')}</tr>
+<tr><td>${X('Top 3 fornecedores','Top 3 proveedores','Top 3 suppliers')}</td>${ds.map((d,i)=>`<td>${top(d,'sup',3).map(r=>`${esc(cn(r[0]))} <small>${num(r[1]/byIso[list[i]].im[y]*100,0)}%</small>`).join('<br>')}</td>`).join('')}</tr>
+<tr><td>${X('Produtos com dependência >50%','Productos con dependencia >50%','Products with >50% dependence')}</td>${ds.map(d=>`<td class="n">${d.depn||0}</td>`).join('')}</tr></tbody></table></div></div>`;}
 
-/* ---------- modo 2 ---------- */
+/* ---------- modo 1: entre países ---------- */
 async function mode1(){const A=byIso[S.a]?S.a:'BRA',B=byIso[S.b]?S.b:'PRY';S.a=A;S.b=B;marks(A,B);
-const [ia,ib]=await Promise.all([J(`data/b/${A}.json`),J(`data/b/${B}.json`)]);
+const [ia,ib,la,lb]=await Promise.all([J(`data/b/${A}.json`),J(`data/b/${B}.json`),JS(`data/long/b/${A}.json`),JS(`data/long/b/${B}.json`)]);const LC=await JS('data/long/c.json');
 const aFromB=ia[B],bFromA=ib[A];
-const vals={};Object.entries(ia).forEach(([k,v])=>vals[k]=v[2]);paint(vals,t('buysFrom')(cn(A),'…')+' (2024)');tipVal=i=>vals[i]?money(vals[i]):'—';
+const vals={};Object.entries(ia).forEach(([k,v])=>vals[k]=v[2]);paint(vals,X(`${cn(A)} compra de… (2024)`,`${cn(A)} le compra a… (2024)`,`${cn(A)} buys from… (2024)`));tipVal=i=>vals[i]?money(vals[i]):'—';
 gArcs.selectAll('*').remove();const arr=[];if(aFromB)arr.push([B,aFromB[2],A]);if(bFromA)arr.push([A,bFromA[2],B]);
-const mx=d3.max(arr,r=>r[1])||1;arr.forEach(([f,v,to])=>{const F=ctr(f),Tt=ctr(to);if(!F||!Tt)return;const dx=Tt[0]-F[0],dy=Tt[1]-F[1],d=Math.hypot(dx,dy)||1;gArcs.append('path').attr('class','arc').attr('d',`M${F[0]},${F[1]} Q${(F[0]+Tt[0])/2-dy*.3},${(F[1]+Tt[1])/2+dx*.3} ${Tt[0]},${Tt[1]}`).attr('stroke-width',1.5+5*Math.sqrt(v/mx));});
-const side=(x,buyer,seller)=>{if(!x)return `<div class="card"><h3>${esc(t('buysFrom')(cn(buyer),cn(seller)))}</h3><p class="empty">${t('noData')}</p></div>`;
-return `<div class="card"><h3>${esc(t('buysFrom')(cn(buyer),cn(seller)))}</h3><p class="sub">${t('tot3')}</p><div class="kpis">${META.y.map((y,i)=>`<div class="kpi"><span>${y}</span><b>${money(x[i])}</b>${i?pctTxt(pct(x[i],x[i-1])):''}</div>`).join('')}</div>
-<h3 style="margin-top:12px">${t('top12')}</h3>${rowsHTML(x[3].map(r=>({t:pn(r[0]),s:`${t('hs')} ${pad(r[0]).slice(0,4)}.${pad(r[0]).slice(4)}`,v:r[1],act:`p|${pad(r[0])}`})),x[2])}</div>`;};
+const mx=d3.max(arr,r=>r[1])||1;arr.forEach(([f,v,to])=>{const F=ctr(f),Tt=ctr(to);if(!F||!Tt)return;const dx=Tt[0]-F[0],dy=Tt[1]-F[1];gArcs.append('path').attr('class','arc').attr('d',`M${F[0]},${F[1]} Q${(F[0]+Tt[0])/2-dy*.3},${(F[1]+Tt[1])/2+dx*.3} ${Tt[0]},${Tt[1]}`).attr('stroke-width',1.5+5*Math.sqrt(v/mx));});
+const bf=(a,b)=>X(`${a} compra de ${b}`,`${a} le compra a ${b}`,`${a} buys from ${b}`);
+const side=(x,buyer,seller)=>{if(!x)return `<div class="card"><h3>${esc(bf(cn(buyer),cn(seller)))}</h3><p class="empty">${X('Sem registro de comércio.','Sin comercio registrado.','No recorded trade.')}</p></div>`;
+return `<div class="card"><h3>${esc(bf(cn(buyer),cn(seller)))}</h3><div class="kpis">${META.y.map((y,i)=>`<div class="kpi"><span>${y}</span><b>${money(x[i])}</b>${i?pctTxt(pct(x[i],x[i-1])):''}</div>`).join('')}</div>
+<h4>${X('Principais produtos em 2024','Principales productos en 2024','Top products in 2024')}</h4>${rowsHTML(x[3].map(r=>({t:pn(r[0]),s:`${X('SH','SA','HS')} ${code(pad(r[0]))}`,v:r[1],act:`p|${pad(r[0])}`})),x[2])}
+<div class="acts" style="margin-top:8px"><button class="btn" data-act="calc|${x[3][0]?pad(x[3][0][0]):''}|${buyer}|${seller}">${X('Calcular custo de importação','Calcular costo de importación','Import cost calculator')}</button></div></div>`;};
 const ab=aFromB?aFromB[2]:0,ba=bFromA?bFromA[2]:0;
-$('panel').innerHTML=`<p class="note">${t('hintB')}${S.nextB?' → '+t('b'):''}</p><div class="card wide"><h2>${esc(cn(A))} ⇄ ${esc(cn(B))}</h2><p class="sub">2024</p>
-<div class="kpis"><div class="kpi"><span>${esc(t('buysFrom')(cn(A),cn(B)))}</span><b>${money(ab)}</b></div><div class="kpi"><span>${esc(t('buysFrom')(cn(B),cn(A)))}</span><b>${money(ba)}</b></div><div class="kpi"><span>${t('bal')} ${esc(cn(A))}</span><b class="${ba-ab>=0?'up':'dn'}">${ba-ab<0?'−':''}${money(Math.abs(ba-ab))}</b></div></div></div>
-${(A==='PRY'||B==='PRY')?`<p class="note">${t('py')}</p>`:''}
-<div class="two">${side(aFromB,A,B)}${side(bFromA,B,A)}</div>
-<div class="acts"><button class="btn" id="dl">${t('csv')}</button>${shareBtn()}</div>`;
-bindActs($('panel'));bindShare($('panel'));
+let h=`<p class="note">${X('Toque no mapa: o primeiro clique define A, o segundo define B.','Tocá el mapa: el primer clic define A, el segundo define B.','Tap the map: first click sets A, second sets B.')}${S.nextB?' → B':''}</p><div class="card wide"><h2>${esc(cn(A))} ⇄ ${esc(cn(B))}</h2><p class="sub">2024</p>
+<div class="kpis"><div class="kpi"><span>${esc(bf(cn(A),cn(B)))}</span><b>${money(ab)}</b></div><div class="kpi"><span>${esc(bf(cn(B),cn(A)))}</span><b>${money(ba)}</b></div><div class="kpi"><span>${X('Saldo','Saldo','Balance')} ${esc(cn(A))}</span><b class="${ba-ab>=0?'up':'dn'}">${money(ba-ab)}</b></div>
+<div class="kpi"><span>${X(`Peso nas compras de ${cn(A)}`,`Peso en las compras de ${cn(A)}`,`Share of ${cn(A)} imports`)}</span><b>${num(ab/byIso[A].im[2]*100,1)}%</b></div></div>
+${(MERCOSUL.includes(A)&&MERCOSUL.includes(B))?`<p class="sub" style="margin-top:8px">${X('Ambos no Mercosul: comércio em geral isento de imposto de importação (há exceções, como açúcar e setor automotivo).','Ambos en el Mercosur: comercio en general exento de arancel (hay excepciones, como azúcar y sector automotor).','Both in Mercosur: trade generally duty-free (exceptions such as sugar and automotive).')}</p>`:''}</div>`;
+if((A==='PRY'||B==='PRY'))h+=`<p class="note">${X('No Paraguai, parte das compras é reexportada via Ciudad del Este e pela triangulação de fronteira.','En Paraguay, parte de las compras se reexporta vía Ciudad del Este y por la triangulación de frontera.','In Paraguay, part of imports is re-exported via Ciudad del Este.')}</p>`;
+if(la||lb){const s=[{n:bf(cn(A),cn(B)),c:'#0d7680',v:(la&&la[B])||[]},{n:bf(cn(B),cn(A)),c:'#990f3d',v:(lb&&lb[A])||[]}];h+=`<div class="card wide"><h3>${X('Evolução 1995–2024','Evolución 1995–2024','1995–2024 trend')}</h3>${chartDiv({l:LC.y.map(String),s})}${legendHTML(s)}</div>`;}
+h+=`<div class="two">${side(aFromB,A,B)}${side(bFromA,B,A)}</div><div class="acts"><button class="btn" id="dl">${X('Baixar CSV','Descargar CSV','Download CSV')}</button>${shareBtn()}</div>`;
+$('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('panel'));
 $('dl').onclick=()=>csv(`comercio_${A}_${B}`,['comprador','vendedor','codigo','nome','valor_2024_mil_usd'],[...(aFromB?aFromB[3]:[]).map(r=>[A,B,pad(r[0]),pn(r[0]),r[1]]),...(bFromA?bFromA[3]:[]).map(r=>[B,A,pad(r[0]),pn(r[0]),r[1]])]);}
 
-/* ---------- modo 3 ---------- */
-async function mode2(){const p=S.p,h4=p.slice(0,4),y=yi();let d;try{d=await J(`data/p/${h4}.json`);}catch(e){$('panel').innerHTML=`<p class="note">${t('pick')}</p>`;return;}
-const side=S.who?'ex':'im';const src=p.length===4?d.a[side]:((d.s[p]||{})[side]||{});
+/* ---------- modo 2: produto ---------- */
+async function mode2(){const p=S.p,h4=p.slice(0,4),y=yi();let d;try{d=await J(`data/p/${h4}.json`);}catch(e){$('panel').innerHTML=`<p class="note">${X('Escolha um produto.','Elegí un producto.','Pick a product.')}</p>`;return;}
+const [T,LP,BRh,BRc]=await Promise.all([JS(`data/t/${h4}.json`),JS(`data/long/p/${h4}.json`),JS('data/br/h4.json'),JS('data/br/h4c.json')]);const LC=await JS('data/long/c.json');
+const side=S.who===1?'ex':'im';const src=p.length===4?d.a[side]:((d.s[p]||{})[side]||{});
 const vals={};let tot=0;for(const k in src){vals[k]=src[k][y];tot+=src[k][y];}
-paint(vals,t('legendP')[S.who]);tipVal=i=>vals[i]?money(vals[i]):'—';marks();gArcs.selectAll('*').remove();
+const tar={};if(T){const kids=p.length===6?[p]:Object.keys(T).filter(k=>k!=='_y');META.countries.forEach(c=>{const code=EU.includes(c.c)?'EUN':c.c;const rs=kids.map(k=>T[k]&&T[k][code]).filter(v=>v!=null);if(rs.length)tar[c.c]=d3.mean(rs);});}
+gArcs.selectAll('*').remove();
+if(S.who===2){paint(tar,X('Tarifa de importação NMF (%)','Arancel NMF (%)','MFN import tariff (%)'),v=>num(v,1)+'%',true);tipVal=i=>tar[i]!=null?num(tar[i],1)+'%':'—';}
+else{paint(vals,S.who?X('Vendas do produto (US$)','Ventas del producto (US$)','Sales of the product (US$)'):X('Compras do produto (US$)','Compras del producto (US$)','Purchases of the product (US$)'));tipVal=i=>(vals[i]?money(vals[i]):'—')+(tar[i]!=null?` · ${X('tarifa','arancel','tariff')} ${num(tar[i],1)}%`:'');}
+const imp=byIso[S.imp]?S.imp:'PRY';marks(imp,S.who===0?null:null);
 const list=Object.entries(src).map(([k,v])=>({k,v:v[y],pv:y?v[y-1]:null,q:p.length===6&&y===2?v[3]:null})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
-const title=p.length===4?hn(p):pn(p);
-const kids=p.length===4?Object.keys(d.s).map(k=>({k,v:Object.values(d.s[k][side]||{}).reduce((s,x)=>s+x[y],0)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v):[];
+const kids=p.length===4?Object.keys(d.s).map(k=>({k,v:Object.values(d.s[k][side==='ex'?'ex':'im']||{}).reduce((s,x)=>s+x[y],0)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v):[];
 const prevTot=y?Object.values(src).reduce((s,x)=>s+x[y-1],0):null;
-$('panel').innerHTML=`<div class="card wide"><p class="sub">${t('hs')} ${p.length===4?p:p.slice(0,4)+'.'+p.slice(4)} · ${S.year}</p><h2>${esc(title)}</h2>${p.length===6?`<p class="sub cl" title="${esc(hn(h4))}">${esc(hn(h4))}</p>`:''}
-<div class="kpis"><div class="kpi"><span>${t('world')}</span><b>${money(tot)}</b>${pctTxt(pct(tot,prevTot))}</div><div class="kpi"><span>${t('ncount')}</span><b>${list.length}</b></div><div class="kpi"><span>Top 1</span><b class="tx">${list[0]?esc(cn(list[0].k)):'—'}</b>${list[0]?`<i>${(list[0].v/tot*100).toLocaleString(loc(),{maximumFractionDigits:1})}%</i>`:''}</div></div></div>
-<div class="card"><h3>${t('who')[S.who]} · ${t('rank')}</h3>${list.length?rowsHTML(list.slice(0,25).map(r=>({t:cn(r.k),v:r.v,act:`c|${r.k}`,x:`${(r.v/tot*100).toLocaleString(loc(),{maximumFractionDigits:1})}% ${r.pv?'· '+((r.v-r.pv)/r.pv*100>=0?'▲':'▼')+Math.abs((r.v-r.pv)/r.pv*100).toLocaleString(loc(),{maximumFractionDigits:0})+'%':''}${r.q?' · '+Math.round(r.v*1000/r.q).toLocaleString(loc())+' '+t('price'):''}`}))):`<p class="empty">${t('zeroP')}</p>`}</div>
-${kids.length>1?`<div class="card"><h3>${t('children')}</h3>${rowsHTML(kids.map(r=>({t:pn(r.k),s:`${t('hs')} ${r.k.slice(0,4)}.${r.k.slice(4)}`,v:r.v,act:`p|${r.k}`})),tot)}</div>`:''}
-${p.length===6?`<div class="acts"><button class="btn" data-act="p|${h4}">↑ ${t('hs')} ${h4}</button></div>`:''}
-<div class="acts"><button class="btn" id="dl">${t('csv')}</button>${shareBtn()}</div>`;
-bindActs($('panel'));bindShare($('panel'));
-$('dl').onclick=()=>csv(`produto_${p}_${side}_${S.year}`,['pais','iso3','valor_mil_usd','participacao_%'],list.map(r=>[cn(r.k),r.k,r.v,(r.v/tot*100).toFixed(2)]));}
+let h=`<div class="card wide"><p class="sub">${X('SH','SA','HS')} ${code(p)} · ${S.year}</p><h2>${esc(anyName(p))}</h2>${p.length===6?`<p class="sub cl" title="${esc(hn(h4))}">${esc(hn(h4))}</p>`:''}
+<div class="kpis"><div class="kpi"><span>${X('Total mundial','Total mundial','World total')}</span><b>${money(tot)}</b>${pctTxt(pct(tot,prevTot))}</div><div class="kpi"><span>${X('Países','Países','Countries')}</span><b>${list.length}</b></div><div class="kpi"><span>Top 1</span><b class="tx">${list[0]?esc(cn(list[0].k)):'—'}</b>${list[0]?`<i>${num(list[0].v/tot*100,1)}%</i>`:''}</div>
+<div class="kpi"><span>${X('Tarifa média NMF','Arancel medio NMF','Average MFN tariff')}</span><b>${Object.keys(tar).length?num(d3.mean(Object.values(tar)),1)+'%':'—'}</b></div></div>
+<div class="acts" style="margin-top:10px"><button class="btn pri" data-act="calc|${p.length===6?p:(kids[0]?kids[0].k:p)}|${imp}|">${X('Calcular custo de importação','Calcular costo de importación','Import cost calculator')}</button>${ext(newsUrl(anyName(p).split(/[,;(—]/)[0]),X('Notícias do produto','Noticias del producto','Product news'))}${+h4.slice(0,2)<=24?ext('https://www.worldfoodmap.org/',X('World Food Map (alimentos)','World Food Map (alimentos)','World Food Map (food)')):''}${p.length===6?`<button class="btn" data-act="p|${h4}">↑ ${X('SH','SA','HS')} ${h4}</button>`:''}</div></div>`;
+if(S.who===2){const tl=Object.entries(tar).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+h+=`<div class="card"><h3>${X('Tarifas de importação (NMF)','Aranceles de importación (NMF)','Import tariffs (MFN)')}</h3><p class="sub">WITS-UNCTAD TRAINS · ${X('tarifa aplicada a países sem acordo; acordos (ex.: Mercosul) podem reduzir a zero.','arancel aplicado a países sin acuerdo; los acuerdos (ej.: Mercosur) pueden reducirlo a cero.','rate for countries without agreements; agreements (e.g. Mercosur) may cut it to zero.')}</p>${rowsHTML(tl.slice(0,40).map(r=>({t:cn(r.k),v:r.v,vt:num(r.v,1)+'%',x:T&&T._y?String(T._y[EU.includes(r.k)?'EUN':r.k]||''):'',act:`c|${r.k}`})))}</div>`;}
+else h+=`<div class="card"><h3>${S.who?X('Quem vende','Quién vende','Who sells'):X('Quem compra','Quién compra','Who buys')} · ranking</h3>${list.length?rowsHTML(list.slice(0,25).map(r=>({t:cn(r.k),v:r.v,act:`c|${r.k}`,x:`${num(r.v/tot*100,1)}% ${r.pv?'· '+(r.v>=r.pv?'▲':'▼')+num(Math.abs((r.v-r.pv)/r.pv*100),0)+'%':''}${r.q?' · '+num(r.v*1000/r.q)+' US$/t':''}${tar[r.k]!=null&&!S.who?' · '+num(tar[r.k],1)+'%':''}`}))):`<p class="empty">—</p>`}</div>`;
+/* preço por origem */
+const k6=p.length===6?p:(kids[0]?kids[0].k:null);
+if(k6&&d.s[k6]&&d.s[k6].o){const O=d.s[k6].o;const imps=Object.keys(O).sort((a,b)=>(d.s[k6].im[b]||[0,0,0])[2]-(d.s[k6].im[a]||[0,0,0])[2]);const ii=O[imp]?imp:imps[0];
+const rows=(O[ii]||[]).map(r=>({o:r[0],v:r[1],q:r[2],pr:r[2]>0?r[1]*1000/r[2]:null}));const prs=rows.filter(r=>r.pr);const avg=prs.length?d3.sum(prs,r=>r.v*1000)/d3.sum(prs,r=>r.q):null;const best=prs.length?prs.reduce((a,b)=>a.pr<b.pr?a:b):null;
+h+=`<div class="card"><h3>${X('Preço por origem','Precio por origen','Price by origin')}</h3><p class="sub">${esc(pn(k6)).slice(0,90)} · 2024</p>
+<label class="fld">${X('País comprador','País comprador','Buying country')}<select id="impsel">${imps.map(c=>`<option value="${c}" ${c===ii?'selected':''}>${esc(cn(c))}</option>`).join('')}</select></label>
+<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>${X('Origem','Origen','Origin')}</th><th class="n">US$</th><th class="n">t</th><th class="n">US$/t</th><th class="n">${X('vs. média','vs. promedio','vs. avg')}</th></tr></thead><tbody>
+${rows.map(r=>`<tr class="${best&&r.o===best.o?'best':''}"><td>${esc(cn(r.o))}</td><td class="n">${money(r.v)}</td><td class="n">${r.q?num(r.q):'—'}</td><td class="n">${r.pr?num(r.pr):'—'}</td><td class="n">${r.pr&&avg?pctTxt((r.pr-avg)/avg*100):''}</td></tr>`).join('')}</tbody></table></div>
+<p class="sub" style="margin-top:6px">${X('Preço médio = valor ÷ toneladas declaradas. Diferenças refletem qualidade, mix de modelos e frete. Use como referência de negociação.','Precio medio = valor ÷ toneladas declaradas. Las diferencias reflejan calidad, mezcla de modelos y flete. Usalo como referencia de negociación.','Average price = value ÷ declared tonnes. Differences reflect quality, model mix and freight. Use as a negotiation reference.')}</p></div>`;
+/* oportunidades */
+const ex=byIso[S.expo]?S.expo:'PRY';const imAll=d.s[k6].im||{};
+const opp=Object.entries(imAll).map(([c,v])=>{const g=v[0]>0?(v[2]-v[0])/v[0]*100:null;const o=(O[c]||[]).find(r=>r[0]===ex);const sh=o?o[1]/v[2]*100:0;return {c,v:v[2],g,sh,t:tar[c]};}).filter(r=>r.c!==ex&&r.v>=500&&r.g!=null).map(r=>(r.sc=Math.log10(r.v)*(1+Math.max(-50,Math.min(r.g,200))/100)*(1-r.sh/100)*(r.t!=null?1-Math.min(r.t,30)/60:1),r)).sort((a,b)=>b.sc-a.sc).slice(0,12);
+h+=`<div class="card"><h3>${X('Mercados de oportunidade','Mercados de oportunidad','Opportunity markets')}</h3><label class="fld">${X('Para exportador','Para exportador','For exporter')}<select id="exsel">${META.countries.slice().sort((a,b)=>cn(a.c).localeCompare(cn(b.c))).map(c=>`<option value="${c.c}" ${c.c===ex?'selected':''}>${esc(cn(c.c))}</option>`).join('')}</select></label>
+<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>${X('Mercado','Mercado','Market')}</th><th class="n">${X('Compra 2024','Compra 2024','Imports 2024')}</th><th class="n">${X('Cresc. 22–24','Crec. 22–24','Growth 22–24')}</th><th class="n">${X(`Part. ${cn(ex)}`,`Part. ${cn(ex)}`,`${cn(ex)} share`)}</th><th class="n">${X('Tarifa','Arancel','Tariff')}</th></tr></thead><tbody>
+${opp.map(r=>`<tr><td><a href="#" data-act="c|${r.c}">${esc(cn(r.c))}</a></td><td class="n">${money(r.v)}</td><td class="n">${pctTxt(r.g)}</td><td class="n">${r.sh?num(r.sh,1)+'%':'—'}</td><td class="n">${r.t!=null?num(r.t,1)+'%':'—'}${MERCOSUL.includes(r.c)&&MERCOSUL.includes(ex)?' (0%*)':''}</td></tr>`).join('')}</tbody></table></div>
+<p class="sub" style="margin-top:6px">${X('Ordenado por tamanho do mercado, crescimento, baixa presença do exportador e tarifa. * Mercosul.','Ordenado por tamaño del mercado, crecimiento, baja presencia del exportador y arancel. * Mercosur.','Ranked by market size, growth, low exporter presence and tariff. * Mercosur.')}</p></div>`;}
+if(LP){const top=Object.keys(LP.c).slice(0,1)[0];const sel=LP.c[imp]?imp:top;const s=[{n:X('Mundo','Mundo','World'),c:'#0d7680',v:LP.w},{n:cn(sel),c:'#990f3d',v:LP.c[sel]||[]}];
+h+=`<div class="card"><h3>${X('Evolução 1995–2024 (compras)','Evolución 1995–2024 (compras)','1995–2024 trend (imports)')} · ${X('SH','SA','HS')} ${h4}</h3>${chartDiv({l:LC.y.map(String),s})}${legendHTML(s)}</div>`;}
+if(BRh&&BRh.h4[h4]){const a=BRh.h4[h4];const lab=BRh.months.map(m=>m.slice(2).replace('-','/'));const l12=a[0].slice(-12).reduce((x,y)=>x+y,0),p12=a[0].slice(-24,-12).reduce((x,y)=>x+y,0);const kg=a[1].slice(-12).reduce((x,y)=>x+y,0);
+const orig=(BRc&&BRc.h4[h4])||[];h+=`<div class="card"><h3>${X('Brasil: compras recentes (Comex Stat)','Brasil: compras recientes (Comex Stat)','Brazil: recent imports (Comex Stat)')}</h3><p class="sub">${X('SH','SA','HS')} ${h4} · ${X('até','hasta','to')} ${esc(BRh.months.at(-1))}</p>
+<div class="kpis"><div class="kpi"><span>${X('Últimos 12 meses','Últimos 12 meses','Last 12 months')}</span><b>${money(l12)}</b>${p12?pctTxt(pct(l12,p12)):''}</div><div class="kpi"><span>US$/t</span><b>${kg?num(l12/kg*1000):'—'}</b></div></div>
+${chartDiv({type:'bar',l:lab,v:a[0]})}<h4>${X('De onde o Brasil comprou (12 meses)','De dónde compró Brasil (12 meses)','Where Brazil bought from (12 months)')}</h4>${rowsHTML(orig.slice(0,8).map(r=>({t:cn(r[0]),v:r[1],x:r[2]?num(r[1]/r[2]*1000)+' US$/t':'',act:`b|BRA|${r[0]}`})))}</div>`;}
+if(kids.length>1)h+=`<div class="card"><h3>${X('Detalhar por subposição (6 dígitos)','Detallar por subpartida (6 dígitos)','Break down by subheading (6 digits)')}</h3>${rowsHTML(kids.map(r=>({t:pn(r.k),s:`${X('SH','SA','HS')} ${code(r.k)}`,v:r.v,act:`p|${r.k}`})),tot)}</div>`;
+h+=`<div class="acts"><button class="btn" id="dl">${X('Baixar CSV','Descargar CSV','Download CSV')}</button>${shareBtn()}</div>`;
+$('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('panel'));
+const is=$('impsel');if(is)is.onchange=e=>{S.imp=e.target.value;go();};const es=$('exsel');if(es)es.onchange=e=>{S.expo=e.target.value;go();};
+$('dl').onclick=()=>csv(`produto_${p}_${side}_${S.year}`,['pais','iso3','valor_mil_usd','participacao_%','tarifa_nmf_%'],list.map(r=>[cn(r.k),r.k,r.v,(r.v/tot*100).toFixed(2),tar[r.k]!=null?tar[r.k].toFixed(2):'']));}
+
+/* ---------- modo 3: compras públicas do Paraguai ---------- */
+async function mode3(){const D=DNCP||(DNCP=await J('data/dncp.json'));const pyg=FX&&FX.rates.PYG||7000;const g2u=v=>v/pyg/1000;
+const vals={};for(const k in D.org)if(k!=='PRY')vals[k]=g2u(D.org[k]);paint(vals,X('Origem dos bens comprados pelo Estado (US$)','Origen de los bienes comprados por el Estado (US$)','Origin of goods bought by the State (US$)'));tipVal=i=>vals[i]?money(vals[i]):'—';marks('PRY');
+arcs(Object.entries(vals).sort((a,b)=>b[1]-a[1]).slice(0,10),'PRY');
+const gs=v=>'₲ '+num(v/1e9,1)+' '+X('bi','mil M','bn');
+const q=S.dq.trim().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const cls=q.length>=2?D.cls.filter(c=>c[1].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)):D.cls;
+const sel=S.dc?D.cls.find(c=>c[0]===S.dc):null;
+const mon=D.months.filter(m=>m[0]<=new Date().toISOString().slice(0,7));
+let h=`<div class="card wide"><h2>${X('Compras públicas do Paraguai','Compras públicas del Paraguay','Paraguay public procurement')}</h2><p class="sub">DNCP · ${esc(D.period[0])} → ${esc(mon.at(-1)[0])} · ${X('valores adjudicados','valores adjudicados','awarded values')}</p>
+<div class="kpis"><div class="kpi"><span>${X('Total adjudicado','Total adjudicado','Total awarded')}</span><b>${gs(D.total)}</b><i>≈ ${money(g2u(D.total))}</i></div><div class="kpi"><span>${X('Processos','Procesos','Processes')}</span><b>${num(D.nproc)}</b></div>
+<div class="kpi"><span>${X('Bens importados (origem declarada)','Bienes importados (origen declarado)','Imported goods (declared origin)')}</span><b>${money(d3.sum(Object.values(vals)))}</b></div></div>
+<p class="sub" style="margin-top:8px">${X(`Conversão a US$ pelo câmbio atual (₲ ${num(pyg)}). Contratos abertos entram pelo valor máximo adjudicado. O mapa mostra a origem declarada dos bens.`,`Conversión a US$ al tipo de cambio actual (₲ ${num(pyg)}). Los contratos abiertos entran por el monto máximo adjudicado. El mapa muestra el origen declarado de los bienes.`,`Converted to US$ at the current rate (₲ ${num(pyg)}). Open contracts count at their maximum awarded value. The map shows declared origin of goods.`)}</p></div>`;
+if(sel){const u=sel;h+=`<div class="card wide"><p class="sub">${esc(u[0])}</p><h2>${esc(u[1])}</h2><div class="kpis"><div class="kpi"><span>${X('Total adjudicado','Total adjudicado','Total awarded')}</span><b>${gs(u[2])}</b><i>≈ ${money(g2u(u[2]))}</i></div><div class="kpi"><span>${X('Itens adjudicados','Ítems adjudicados','Awarded items')}</span><b>${num(u[3])}</b></div>
+<div class="kpi"><span>${X('Preço unitário mediano','Precio unitario mediano','Median unit price')} (${esc(u[7])})</span><b>₲ ${num(u[4])}</b><i>≈ ${usd(u[4]/pyg)}</i></div><div class="kpi"><span>${X('Faixa de preço','Rango de precio','Price range')}</span><b class="tx">₲ ${num(u[5])} – ${num(u[6])}</b></div></div>
+<div class="two" style="margin-top:10px"><div><h4>${X('Fornecedores','Proveedores','Suppliers')}</h4>${rowsHTML(u[8].map(s=>({t:s[0],v:g2u(s[1]),vt:gs(s[1])})))}</div><div><h4>${X('Origem declarada','Origen declarado','Declared origin')}</h4>${u[9].length?rowsHTML(u[9].map(s=>({t:cn(s[0]),v:g2u(s[1]),vt:gs(s[1]),act:`c|${s[0]}`}))):'<p class="empty">—</p>'}</div></div>
+<div class="acts" style="margin-top:8px"><button class="btn" data-act="dc|">✕ ${X('Fechar','Cerrar','Close')}</button>${ext(newsUrl(u[1]+' licitación Paraguay'),X('Notícias','Noticias','News'))}</div></div>`;}
+h+=`<div class="card"><h3>${q?X('Resultados','Resultados','Results'):X('O que o Estado mais compra','Lo que más compra el Estado','What the State buys most')}</h3><p class="sub">${X('Toque num item para ver preço de referência, fornecedores e origem.','Tocá un ítem para ver precio de referencia, proveedores y origen.','Tap an item for reference price, suppliers and origin.')}</p>${cls.length?rowsHTML(cls.slice(0,25).map(c=>({t:c[1],s:`${c[0]} · ${num(c[3])} ${X('itens','ítems','items')} · ${X('mediana','mediana','median')} ₲ ${num(c[4])}/${c[7]}`,v:g2u(c[2]),vt:gs(c[2]),act:`dc|${c[0]}`}))):`<p class="empty">${X('Nada encontrado.','Sin resultados.','Nothing found.')}</p>`}</div>`;
+h+=`<div class="card"><h3>${X('Adjudicações por mês','Adjudicaciones por mes','Awards by month')}</h3>${chartDiv({type:'bar',l:mon.map(m=>m[0].slice(2).replace('-','/')),v:mon.map(m=>m[1]/1000),cur:'₲'})}</div>`;
+h+=`<div class="card"><h3>${X('Maiores fornecedores do Estado','Mayores proveedores del Estado','Largest State suppliers')}</h3>${rowsHTML(D.sup.slice(0,20).map(s=>({t:s[0],v:g2u(s[1]),vt:gs(s[1])})))}</div>`;
+h+=`<div class="card"><h3>${X('Órgãos que mais compram','Entidades que más compran','Largest buying entities')}</h3>${rowsHTML(D.buy.slice(0,15).map(s=>({t:s[0],v:g2u(s[1]),vt:gs(s[1])})))}</div>`;
+const CAT={goods:X('Bens','Bienes','Goods'),services:X('Serviços','Servicios','Services'),works:X('Obras','Obras','Works')};
+h+=`<div class="card"><h3>${X('Por tipo','Por tipo','By type')}</h3>${rowsHTML(D.cat.map(s=>({t:CAT[s[0]]||s[0],v:g2u(s[1]),vt:gs(s[1])})),g2u(D.total))}</div>`;
+h+=`<div class="acts"><button class="btn" id="dl">${X('Baixar CSV','Descargar CSV','Download CSV')}</button>${ext('https://www.contrataciones.gov.py/','DNCP')}</div>`;
+$('panel').innerHTML=h;bindActs($('panel'));charts($('panel'));
+$('dl').onclick=()=>csv('dncp_itens',['codigo','descricao','total_pyg','itens','preco_mediano_pyg','min','max','unidade'],cls.map(c=>c.slice(0,8)));}
+
+/* ---------- modo 4: calculadora ---------- */
+async function mode4(){const c=S.calc;const dest=byIso[c.dest]?c.dest:'PRY';c.dest=dest;
+const vals={};marks(dest,c.orig);arcs(c.orig&&byIso[c.orig]?[[c.orig,1]]:[],dest);
+const T=c.p?await tariffOf(dest,c.p):null;const merc=MERCOSUL.includes(dest)&&MERCOSUL.includes(c.orig);
+if(c.tar==null||c._k!==dest+c.p+c.orig){c.tar=merc?0:(T?+T.r.toFixed(2):0);c._k=dest+c.p+c.orig;}
+const allT=await JS(`data/t/${(c.p||'0000').slice(0,4)}.json`);if(allT){const tv={};META.countries.forEach(x=>{const code=EU.includes(x.c)?'EUN':x.c;const kk=c.p.length===6?[c.p]:Object.keys(allT).filter(k=>k!=='_y');const rs=kk.map(k=>allT[k]&&allT[k][code]).filter(v=>v!=null);if(rs.length)tv[x.c]=d3.mean(rs);});paint(tv,X('Tarifa do produto por país (%)','Arancel del producto por país (%)','Product tariff by country (%)'),v=>num(v,1)+'%',true);tipVal=i=>tv[i]!=null?num(tv[i],1)+'%':'—';}
+const cur=CUR[dest];const rate=cur&&FX?FX.rates[cur]:null;
+const n=v=>+v||0;const fob=n(c.fob),fr=n(c.frete),sg=fob*n(c.seg)/100,cif=fob+fr+sg;const ii=cif*n(c.tar)/100;
+let lines=[[X('Valor FOB','Valor FOB','FOB value'),fob],[X('Frete internacional','Flete internacional','International freight'),fr],[X('Seguro','Seguro','Insurance'),sg],[X('Valor aduaneiro (CIF)','Valor en aduana (CIF)','Customs value (CIF)'),cif,1],[X(`Imposto de importação (${num(c.tar,2)}%)`,`Arancel (${num(c.tar,2)}%)`,`Import duty (${num(c.tar,2)}%)`),ii]];
+let total;
+if(dest==='BRA'){const ipi=(cif+ii)*n(c.ipi)/100,pis=cif*n(c.pis)/100,cof=cif*n(c.cofins)/100,desp=n(c.desp);const base=(cif+ii+ipi+pis+cof+desp)/(1-n(c.icms)/100);const icms=base*n(c.icms)/100;
+lines.push(['IPI ('+num(c.ipi,2)+'%)',ipi],['PIS-Importação ('+num(c.pis,2)+'%)',pis],['COFINS-Importação ('+num(c.cofins,2)+'%)',cof],[X('Despesas aduaneiras (AFRMM, Siscomex, despachante)','Gastos aduaneros','Customs expenses'),desp],[`ICMS (${num(c.icms,2)}%, ${X('por dentro','por dentro','tax-inclusive')})`,icms]);total=cif+ii+ipi+pis+cof+desp+icms;}
+else if(dest==='PRY'){const out=cif*n(c.out)/100,desp=n(c.desp);const iva=(cif+ii+out)*n(c.iva)/100;lines.push([X(`Outras taxas aduaneiras (${num(c.out,2)}%)`,`Otras tasas aduaneras (${num(c.out,2)}%)`,`Other customs fees (${num(c.out,2)}%)`),out],[X('Despachante e gastos','Despachante y gastos','Broker and expenses'),desp],[`IVA (${num(c.iva,2)}%)`,iva]);total=cif+ii+out+desp+iva;}
+else{const out=(cif+ii)*n(c.out)/100,desp=n(c.desp);lines.push([X(`Outros impostos (${num(c.out,2)}%)`,`Otros impuestos (${num(c.out,2)}%)`,`Other taxes (${num(c.out,2)}%)`),out],[X('Despesas','Gastos','Expenses'),desp]);total=cif+ii+out+desp;}
+const qty=Math.max(1,n(c.qty));
+const fld=(k,lab,step='any')=>`<label class="fld">${lab}<input class="inp" type="number" min="0" step="${step}" data-k="${k}" value="${esc(c[k])}"></label>`;
+let h=`<div class="card wide"><h2>${X('Calculadora de custo de importação','Calculadora de costo de importación','Import cost calculator')}</h2><p class="sub">${X('Estimativa. Confira alíquotas e regimes especiais com seu despachante.','Estimación. Verificá alícuotas y regímenes especiales con tu despachante.','Estimate only. Check rates and special regimes with your customs broker.')}</p>
+<div class="calc"><div class="srch" id="cp" style="max-width:none"></div><div class="srch" id="cd" style="max-width:none"></div><div class="srch" id="co" style="max-width:none"></div></div>
+<p class="sub" style="margin-top:8px"><b>${X('Produto','Producto','Product')}:</b> ${c.p?esc(code(c.p)+' · '+anyName(c.p)):'—'}<br><b>${X('Destino','Destino','Destination')}:</b> ${esc(cn(dest))} · <b>${X('Origem','Origen','Origin')}:</b> ${esc(cn(c.orig)||'—')}</p>
+<div class="calc">${fld('fob',X('Valor FOB (US$)','Valor FOB (US$)','FOB value (US$)'))}${fld('frete',X('Frete (US$)','Flete (US$)','Freight (US$)'))}${fld('seg',X('Seguro (% do FOB)','Seguro (% del FOB)','Insurance (% of FOB)'))}${fld('tar',X('Imposto de importação (%)','Arancel (%)','Import duty (%)'))}${fld('qty',X('Quantidade (unidades)','Cantidad (unidades)','Quantity (units)'),'1')}
+${dest==='BRA'?fld('ipi','IPI (%)')+fld('pis','PIS (%)')+fld('cofins','COFINS (%)')+fld('icms','ICMS (%)')+fld('desp',X('Despesas (US$)','Gastos (US$)','Expenses (US$)')):dest==='PRY'?fld('iva','IVA (%)')+fld('out',X('Outras taxas (% do CIF)','Otras tasas (% del CIF)','Other fees (% CIF)'))+fld('desp',X('Despachante e gastos (US$)','Despachante y gastos (US$)','Broker & expenses (US$)')):fld('out',X('Outros impostos (%)','Otros impuestos (%)','Other taxes (%)'))+fld('desp',X('Despesas (US$)','Gastos (US$)','Expenses (US$)'))}</div>
+<p class="sub" style="margin-top:8px">${merc?X('Origem e destino no Mercosul: imposto de importação geralmente 0% (há exceções).','Origen y destino en el Mercosur: arancel generalmente 0% (hay excepciones).','Mercosur origin and destination: duty usually 0% (exceptions apply).'):T?X(`Tarifa NMF sugerida pelo WITS (${T.y||''})${T.avg?', média da posição':''}. Acordos comerciais podem reduzir.`,`Arancel NMF sugerido por WITS (${T.y||''})${T.avg?', promedio de la partida':''}. Los acuerdos comerciales pueden reducirlo.`,`MFN tariff suggested by WITS (${T.y||''})${T.avg?', heading average':''}. Trade agreements may reduce it.`):X('Sem tarifa no WITS para esse país/produto: preencha manualmente.','Sin arancel en WITS para este país/producto: completalo manualmente.','No WITS tariff for this country/product: fill it in manually.')}
+${dest==='BRA'?' '+X('PIS 2,1% e COFINS 9,65% são as alíquotas gerais; ICMS varia por estado; IPI segue a TIPI.','PIS 2,1% y COFINS 9,65% son las alícuotas generales; ICMS varía por estado; IPI según la TIPI.','PIS 2.1% and COFINS 9.65% are general rates; ICMS varies by state; IPI per TIPI.'):dest==='PRY'?' '+X('IVA geral 10% (5% em alguns itens). Regimes como maquila e turismo mudam o cálculo.','IVA general 10% (5% en algunos ítems). Regímenes como maquila y turismo cambian el cálculo.','General VAT 10% (5% on some items). Maquila and tourism regimes change the math.'):''}</p></div>
+<div class="card wide"><h3>${X('Resultado','Resultado','Result')}</h3><div class="scroll"><table class="t res"><tbody>${lines.map(l=>`<tr><td>${l[2]?'<b>'+esc(l[0])+'</b>':esc(l[0])}</td><td class="n">${usd(l[1])}${rate?`<small>${cur} ${fx2(l[1]*rate,cur==='PYG'?0:2)}</small>`:''}</td></tr>`).join('')}
+<tr class="tot"><td>${X('Custo total','Costo total','Total landed cost')}</td><td class="n">${usd(total)}${rate?`<small>${cur} ${fx2(total*rate,cur==='PYG'?0:2)}</small>`:''}</td></tr>
+<tr><td>${X('Custo por unidade','Costo por unidad','Cost per unit')}</td><td class="n">${usd(total/qty)}${rate?`<small>${cur} ${fx2(total/qty*rate,cur==='PYG'?0:2)}</small>`:''}</td></tr>
+<tr><td>${X('Acréscimo sobre o FOB','Recargo sobre el FOB','Mark-up over FOB')}</td><td class="n">${fob?num((total/fob-1)*100,1)+'%':'—'}</td></tr></tbody></table></div>
+${rate?`<p class="sub" style="margin-top:6px">${X('Câmbio','Tipo de cambio','FX')}: 1 US$ = ${cur} ${num(rate,cur==='PYG'?0:4)} · ${esc(FX.updated)}</p>`:''}</div>
+<div class="acts">${shareBtn()}</div>`;
+$('panel').innerHTML=h;bindShare($('panel'));
+searchBox($('cp'),X('Produto: ','Producto: ','Product: ')+(c.p?code(c.p):''),productItems,p=>{c.p=p;go();});
+searchBox($('cd'),X('Destino: ','Destino: ','Destination: ')+cn(dest),countryItems,x=>{c.dest=x;go();});
+searchBox($('co'),X('Origem: ','Origen: ','Origin: ')+(cn(c.orig)||''),countryItems,x=>{c.orig=x;go();});
+$('panel').querySelectorAll('[data-k]').forEach(inp=>inp.onchange=()=>{c[inp.dataset.k]=inp.value;const pos=inp.dataset.k;mode4().then(()=>{const el=$('panel').querySelector(`[data-k="${pos}"]`);if(el)el.focus();});});}
+
+/* ---------- favoritos ---------- */
+const favGet=()=>{try{return JSON.parse(localStorage.getItem('pc-favs')||'[]');}catch(e){return [];}};
+const favSet=a=>{try{localStorage.setItem('pc-favs',JSON.stringify(a));}catch(e){}};
+function favLabel(){return [MODES()[S.mode],S.mode===0?cn(S.c):S.mode===1?cn(S.a)+' ⇄ '+cn(S.b):S.mode===2?code(S.p)+' '+anyName(S.p).slice(0,40):S.mode===3?(S.dc||S.dq||''):cn(S.calc.dest)+' · '+code(S.calc.p)].join(' · ');}
+function favRender(){const a=favGet();$('favp').innerHTML=a.length?a.map((f,i)=>`<a href="${esc(f.h)}">${esc(f.l)}<button class="x" data-i="${i}" aria-label="remover">✕</button></a>`).join(''):`<p class="empty">${X('Nenhum favorito ainda. Use ☆ Salvar.','Todavía no hay favoritos. Usá ☆ Guardar.','No favourites yet. Use ☆ Save.')}</p>`;
+$('favp').querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const a=favGet();a.splice(+b.dataset.i,1);favSet(a);favRender();});
+$('favp').querySelectorAll('a').forEach(x=>x.addEventListener('click',()=>$('favp').classList.remove('on')));}
+$('favs').onclick=()=>{favRender();$('favp').classList.toggle('on');};
+$('favadd').onclick=()=>{const a=favGet();const h=location.hash;if(!a.some(f=>f.h===h)){a.unshift({h,l:favLabel()});favSet(a.slice(0,30));}$('favadd').textContent='★ '+X('Salvo','Guardado','Saved');setTimeout(()=>$('favadd').textContent='☆ '+X('Salvar','Guardar','Save'),1500);};
+document.addEventListener('click',e=>{if(!e.target.closest('.tr'))$('favp').classList.remove('on');});
 
 /* ---------- roteamento ---------- */
-function hashOut(){const parts=[L,['pais','entre','produto'][S.mode]];if(S.mode===0)parts.push(S.c,S.year);if(S.mode===1)parts.push(S.a,S.b);if(S.mode===2)parts.push(S.p,S.year,S.who?'vende':'compra');history.replaceState(null,'','#'+parts.join('/'));}
-function hashIn(){const h=decodeURIComponent(location.hash.slice(1)).split('/');if(!h[0])return;if(T[h[0]])L=h[0];const m=['pais','entre','produto'].indexOf(h[1]);if(m<0)return;S.mode=m;
-if(m===0){if(h[2])S.c=h[2].toUpperCase();if(+h[3])S.year=+h[3];}if(m===1){if(h[2])S.a=h[2].toUpperCase();if(h[3])S.b=h[3].toUpperCase();}if(m===2){if(h[2])S.p=h[2];if(+h[3])S.year=+h[3];S.who=h[4]==='vende'?1:0;}}
-async function go(){renderChrome();hashOut();try{await [mode0,mode1,mode2][S.mode]();}catch(e){console.error(e);$('panel').innerHTML=`<p class="note">Erro ao carregar os dados.</p>`;}}
+const MN=['pais','entre','produto','compras-py','custo'];
+function hashOut(){const parts=[L,MN[S.mode]];if(S.mode===0)parts.push(S.c,S.year,S.cmp.join(','));if(S.mode===1)parts.push(S.a,S.b);if(S.mode===2)parts.push(S.p,S.year,['compra','vende','tarifa'][S.who],S.imp,S.expo);if(S.mode===3)parts.push(S.dc||'');if(S.mode===4)parts.push(S.calc.p,S.calc.dest,S.calc.orig||'');
+const h='#'+parts.join('/').replace(/\/+$/,'');if(location.hash!==h)history.replaceState(null,'',h);}
+function hashIn(){const h=decodeURIComponent(location.hash.slice(1)).split('/');if(!h[0])return;if(['pt','es','en'].includes(h[0]))L=h[0];const m=MN.indexOf(h[1]);if(m<0)return;S.mode=m;
+if(m===0){if(h[2])S.c=h[2].toUpperCase();if(+h[3])S.year=+h[3];S.cmp=h[4]?h[4].split(',').filter(Boolean).slice(0,2):[];}
+if(m===1){if(h[2])S.a=h[2].toUpperCase();if(h[3])S.b=h[3].toUpperCase();}
+if(m===2){if(h[2])S.p=h[2];if(+h[3])S.year=+h[3];S.who=Math.max(0,['compra','vende','tarifa'].indexOf(h[4]||'compra'));if(h[5])S.imp=h[5];if(h[6])S.expo=h[6];}
+if(m===3){S.dc=h[2]||null;}
+if(m===4){if(h[2])S.calc.p=h[2];if(h[3])S.calc.dest=h[3];if(h[4])S.calc.orig=h[4];}}
+async function go(){renderChrome();hashOut();try{await [mode0,mode1,mode2,mode3,mode4][S.mode]();}catch(e){console.error(e);$('panel').innerHTML=`<p class="note">${X('Erro ao carregar os dados.','Error al cargar los datos.','Error loading data.')}</p>`;}}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('pc-lang',L);}catch(e){}go();});
-window.addEventListener('hashchange',()=>{const before=location.hash;hashIn();go();});
+window.addEventListener('hashchange',()=>{hashIn();go();});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>go());
-(async()=>{hashIn();const [m,w]=await Promise.all([J('data/meta.json'),J('lib/world.json')]);META=m;WORLD=m.world;m.countries.forEach(c=>{byIso[c.c]=c;byGeo[c.g]=c;});
+(async()=>{hashIn();const [m,w,fx]=await Promise.all([J('data/meta.json'),J('lib/world.json'),JS('data/fx.json')]);META=m;FX=fx;WORLD=m.world;m.countries.forEach(c=>{byIso[c.c]=c;byGeo[c.g]=c;});
 initMap(w);$('load').remove();go();NAMES=await J('data/names.json');go();})();
 }
 </script>
