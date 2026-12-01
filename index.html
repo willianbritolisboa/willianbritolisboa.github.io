@@ -561,6 +561,7 @@ function spawn(){const L=bankL()+18,R=bankR()-18,x=L+Math.random()*(R-L),k=Math.
   const t=k<.32?'log':k<.56?'rock':k<.7?'whirl':'box';
   const o={t,x,y:-40,w:t==='log'?70+Math.random()*50:t==='rock'?34:t==='whirl'?40:30,h:t==='log'?18:t==='rock'?28:t==='whirl'?40:30,rot:0};
   G.obs.push(o);}
+function wall(){const L=bankL()+4,R=bankR()-4;for(let x=L;x<=R;x+=26)G.obs.push({t:'rock',x,y:-40,w:34,h:28,rot:0})}
 function hit(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2*.8&&Math.abs(a.y-b.y)<(a.h+b.h)/2*.8}
 function loop(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop);}
 function step(dt){G.t+=dt;G.sp=150+G.t*6;G.dist+=G.sp*dt/10;G.flow=(G.flow+G.sp*dt)%40;
@@ -568,6 +569,8 @@ function step(dt){G.t+=dt;G.sp=150+G.t*6;G.dist+=G.sp*dt/10;G.flow=(G.flow+G.sp*
   if(v)G.bx+=v*330*dt;else if(tx!==null)G.bx+=(tx-G.bx)*Math.min(1,dt*9);
   G.bx=Math.min(Math.max(G.bx,L),R);G.by=GH-62;
   G.next-=dt;if(G.next<=0){spawn();if(G.dist>2600){spawn();spawn();G.inv=Math.min(G.inv,0)}G.next=G.dist>2600?.12:Math.max(.28,.85-G.t*.012)*(.6+Math.random()*.8);}
+  if(G.dist>2880){G.inv=0;G.wt=(G.wt||0)-dt;if(G.wt<=0){wall();G.wt=.32}}
+  if(G.dist>=GOAL){G.win=true;end();return}
   for(const tr of G.trees){tr.y+=G.sp*dt;if(tr.y>GH+30){tr.y=-30;tr.r=10+Math.random()*12}}
   const boat={x:G.bx,y:G.by,w:34,h:60};if(G.inv>0)G.inv-=dt;
   for(const o of G.obs){o.y+=G.sp*dt*(o.t==='whirl'?.85:1);o.rot+=dt*4;
@@ -596,11 +599,11 @@ function draw(){if(!G)return;const L=bankL(),R=bankR();
   cx.fillStyle='#fff';cx.font='600 16px Barlow,sans-serif';cx.textBaseline='middle';
   cx.fillText((es()?'Pedidos: ':'Pedidos: ')+G.boxes+'   '+(es()?'Vidas: ':'Vidas: ')+'♥'.repeat(Math.max(0,G.lives))+'   '+Math.round(G.dist)+' / '+GOAL+' m',24,32);
   if(over){cx.fillStyle='rgba(11,31,39,.82)';cx.fillRect(0,0,GW,GH);cx.fillStyle='#fff';cx.textAlign='center';
-    cx.font='800 '+Math.min(48,GW/9)+'px "Barlow Condensed",sans-serif';cx.fillText(es()?'Fin del viaje':'Fim da viagem',GW/2,GH/2-78);
+    cx.font='800 '+Math.min(48,GW/9)+'px "Barlow Condensed",sans-serif';cx.fillText(G.win?(es()?'¡Llegaste a los 3.000 m!':'Você chegou aos 3.000 m!'):(es()?'Fin del viaje':'Fim da viagem'),GW/2,GH/2-78);
     cx.font='600 18px Barlow,sans-serif';cx.fillText((es()?'Pedidos recogidos: ':'Pedidos recolhidos: ')+G.boxes+'  ·  '+Math.round(G.dist)+' m',GW/2,GH/2-34);
     cx.fillText((es()?'Récord: ':'Recorde: ')+best+(es()?' pedidos':' pedidos'),GW/2,GH/2-8);
     cx.font='700 '+Math.min(24,GW/22)+'px Barlow,sans-serif';cx.fillStyle='#ffd9cc';
-    const m=es()?['Nadie llega solo.','¿Qué tal contar con un comprador que no deja ningún pedido atrás?']:['Ninguém chega lá sozinho.','Que tal contar com um comprador que não deixa pedido para trás?'];
+    const m=G.win?(es()?['Impresionante.','Imaginá lo que podemos lograr juntos en compras.']:['Impressionante.','Imagine o que conseguimos juntos em compras.']):es()?['Nadie llega solo.','¿Qué tal contar con un comprador que no deja ningún pedido atrás?']:['Ninguém chega lá sozinho.','Que tal contar com um comprador que não deixa pedido para trás?'];
     cx.fillText(m[0],GW/2,GH/2+28);{const ws=m[1].split(' ');let ln='',yy=GH/2+54;const lh=Math.min(24,GW/22)*1.25;for(const w of ws){const t=ln?ln+' '+w:w;if(cx.measureText(t).width>GW-40&&ln){cx.fillText(ln,GW/2,yy);ln=w;yy+=lh}else ln=t}cx.fillText(ln,GW/2,yy);}cx.textAlign='start';}
 }
 playBtn.addEventListener('click',startGame);again.addEventListener('click',startGame);quit.addEventListener('click',stop);
