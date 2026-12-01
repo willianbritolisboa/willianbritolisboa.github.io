@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Enviando imagem…</title><p style="font:16px sans-serif">Enviando imagem para o LinkedIn…</p>
+<script>
+const f=new URLSearchParams(location.search).get('f')||'post-linkedin-mapa.jpg';
+fetch(f.replace(/[^a-z0-9._-]/gi,''),{cache:'no-store'}).then(r=>r.blob()).then(b=>{if(window.opener){window.opener.postMessage({pcimg:b,name:f},'https://www.linkedin.com');setTimeout(()=>window.close(),800);}});
+</script>
