@@ -169,7 +169,7 @@ const CUR={BRA:'BRL',PRY:'PYG',ARG:'ARS',URY:'UYU',CHL:'CLP',BOL:'BOB',PER:'PEN'
 const PORTS=[['Shanghai',31.23,121.49],['Singapura',1.26,103.84],['Ningbo-Zhoushan',29.87,121.55],['Shenzhen',22.5,113.9],['Qingdao',36.07,120.32],['Guangzhou',22.75,113.6],['Busan',35.1,129.04],['Tianjin',38.98,117.75],['Hong Kong',22.3,114.17],['Kaohsiung',22.61,120.28],['Tóquio',35.62,139.78],['Port Klang',3.0,101.39],['Tanjung Pelepas',1.36,103.55],['Colombo',6.95,79.84],['Mumbai (JNPT)',18.95,72.95],['Jebel Ali',25.01,55.06],['Rotterdam',51.95,4.13],['Antuérpia',51.26,4.4],['Hamburgo',53.54,9.97],['Algeciras',36.13,-5.44],['Valência',39.44,-0.32],['Pireu',37.94,23.63],['Durban',-29.87,31.03],['Los Angeles/Long Beach',33.74,-118.24],['Nova York/NJ',40.67,-74.04],['Savannah',32.08,-81.09],['Houston',29.73,-95.27],['Manzanillo (MX)',19.05,-104.3],['Colón/Balboa',9.35,-79.9],['Cartagena',10.4,-75.53],['Callao',-12.05,-77.15],['San Antonio (CL)',-33.59,-71.62],['Santos',-23.96,-46.31],['Paranaguá',-25.5,-48.52],['Itajaí/Navegantes',-26.9,-48.66],['Rio Grande',-32.06,-52.1],['Suape',-8.39,-34.96],['Buenos Aires',-34.58,-58.37],['Rosário',-32.95,-60.63],['Montevidéu',-34.9,-56.21],['Nueva Palmira',-33.88,-58.42]];
 const PORTS_PY=[['Asunción',-25.28,-57.64],['Villeta',-25.5,-57.56],['San Antonio (PY)',-25.42,-57.55],['Concepción',-23.41,-57.43],['Pilar',-26.86,-58.3],['Encarnación',-27.33,-55.87],['Ciudad del Este (Hernandarias)',-25.51,-54.62]];
 const HIDRO=[[[-57.68,-16.07],[-57.65,-19.0],[-58.17,-20.23],[-57.43,-23.41],[-57.64,-25.28],[-58.3,-26.86],[-58.6,-27.3],[-58.83,-27.47],[-60.7,-31.63],[-60.63,-32.95],[-58.42,-33.88]],[[-58.6,-27.3],[-56.69,-27.58],[-55.87,-27.33],[-54.59,-25.41]]];
-const S={mode:0,year:2024,c:'PRY',a:'BRA',b:'PRY',p:'8502',who:0,sec:-1,nextB:false,cmp:[],imp:'PRY',expo:'PRY',dq:'',dc:null,calc:{dest:'PRY',orig:'CHN',p:'850213',fob:50000,frete:3000,seg:0.5,qty:1,ipi:0,icms:18,pis:2.1,cofins:9.65,iva:10,out:0,desp:0}};
+const S={mode:0,year:2024,c:'PRY',a:'BRA',b:'PRY',p:'8502',who:0,sec:-1,nextB:false,cmp:[],imp:'PRY',expo:'PRY',dq:'',dc:null,me:'PRY',fs:'foz',ff:'im',lq:'',lc:'',pc:null,calc:{dest:'PRY',orig:'CHN',p:'850213',fob:50000,frete:3000,seg:0.5,qty:1,ipi:0,icms:18,pis:2.1,cofins:9.65,iva:10,out:0,desp:0}};
 let gLab,META,NAMES,WORLD,FX,DNCP,byIso={},byGeo={},features,path,proj,zoomB,gMap,gArcs,gPorts,cache={},showPorts=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -286,7 +286,7 @@ const yr=t._y&&t._y[code];if(p.length===6){const r=t[p]&&t[p][code];return r==nu
 const rs=Object.keys(t).filter(k=>k!=='_y'&&t[k][code]!=null).map(k=>t[k][code]);return rs.length?{r:d3.mean(rs),y:yr,avg:true}:null;}
 
 /* ---------- controles ---------- */
-const MODES=()=>[X('O que cada país compra','Qué compra cada país','What each country buys'),X('Entre países','Entre países','Between countries'),X('Por produto','Por producto','By product'),X('Compras públicas PY','Compras públicas PY','Paraguay public procurement'),X('Custo de importação','Costo de importación','Import cost')];
+const MODES=()=>[X('O que cada país compra','Qué compra cada país','What each country buys'),X('Entre países','Entre países','Between countries'),X('Por produto','Por producto','By product'),X('Compras públicas PY','Compras públicas PY','Paraguay public procurement'),X('Custo de importação','Costo de importación','Import cost'),'📋 '+X('Minha lista','Mi lista','My list'),X('Fronteira Foz/PR','Frontera Foz/PR','Foz/PR border'),'🔔 '+X('Licitações abertas PY','Licitaciones abiertas PY','Open tenders PY')];
 function renderChrome(){document.documentElement.lang=({pt:'pt-BR',es:'es-PY',en:'en'})[L];
 const h1=X('Quem compra o quê no mundo','Quién compra qué en el mundo','Who buys what around the world');document.title=h1;$('h1').textContent=h1;
 $('lead').textContent=X('Comércio de bens de 226 países: o que cada país compra, o que compram entre si, quem compra cada produto, tarifas, preços por origem, custo de importação e compras públicas do Paraguai.','Comercio de bienes de 226 países: qué compra cada país, qué se compran entre sí, quién compra cada producto, aranceles, precios por origen, costo de importación y compras públicas del Paraguay.','Goods trade of 226 countries: what each country buys, bilateral trade, who buys each product, tariffs, prices by origin, landed cost and Paraguay public procurement.');
@@ -299,6 +299,7 @@ $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=+b.datase
 const yearSel=`<label>${X('Ano','Año','Year')}<select id="ysel">${META.y.map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select></label>`;
 const bar=$('bar');const chips=$('chips');chips.innerHTML='';
 if(S.mode===0){bar.innerHTML=`<div class="srch" id="sc"></div>${yearSel}<label>${X('Setor','Sector','Sector')}<select id="ssel"><option value="-1">${X('Todos os setores','Todos los sectores','All sectors')}</option>${SECN.map((s,i)=>`<option value="${i}" ${i===S.sec?'selected':''}>${esc(s[LI()])}</option>`).join('')}</select></label>`;
+bar.insertAdjacentHTML('beforeend',`<button class="btn" id="play">▶ 1995–2024</button>`);$('play').onclick=playYears;
 searchBox($('sc'),X('Buscar país','Buscar país','Search country'),countryItems,c=>{S.c=c;S.cmp=S.cmp.filter(x=>x!==c);go();});$('ssel').onchange=e=>{S.sec=+e.target.value;go();};
 if(S.cmp.length)chips.innerHTML=`<span style="font-size:13px;color:var(--mu);align-self:center">${X('Comparando:','Comparando:','Comparing:')}</span>`+S.cmp.map(c=>`<button class="on" data-act="uncmp|${c}">${esc(cn(c))} ✕</button>`).join('');}
 if(S.mode===1){bar.innerHTML=`<div class="srch" id="sa"></div><div class="srch" id="sb"></div><button class="btn" id="swap">⇄ ${X('Trocar','Intercambiar','Swap')}</button>`;
@@ -308,10 +309,12 @@ searchBox($('sp'),X('Buscar produto ou código SH (ex.: geradores, 8502, soja)',
 chips.innerHTML=`<span style="font-size:13px;color:var(--mu);align-self:center">${X('Sugestões:','Sugerencias:','Suggestions:')}</span>`+SUG.map(s=>`<button data-p="${s[0]}">${esc(s[1][LI()])}</button>`).join('');chips.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.p=b.dataset.p;go();});}
 if(S.mode===3){bar.innerHTML=`<div class="srch" id="sd"><input class="inp" type="search" id="dq" placeholder="${esc(X('Buscar item comprado pelo governo (ex.: cadeira, toner, gerador)','Buscar ítem comprado por el Estado (ej.: silla, tóner, generador)','Search item bought by the government (e.g. chair, toner, generator)'))}" value="${esc(S.dq)}"></div>`;
 const dq=$('dq');let tm;dq.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.dq=dq.value;S.dc=null;mode3();},250);};}
-if(S.mode===4)bar.innerHTML='';
+if(S.mode===4||S.mode===5||S.mode===7)bar.innerHTML='';
+if(S.mode===6){bar.innerHTML=`<div class="seg" role="group">${[['foz',X('Alfândega de Foz','Aduana de Foz','Foz customs')],['pr','Paraná']].map(([k,v])=>`<button data-fs="${k}" aria-pressed="${(S.fs||'foz')===k}">${esc(v)}</button>`).join('')}</div><div class="seg" role="group">${[['im',X('Importação','Importación','Imports')],['ex',X('Exportação','Exportación','Exports')]].map(([k,v])=>`<button data-ff="${k}" aria-pressed="${(S.ff||'im')===k}">${esc(v)}</button>`).join('')}</div>`;
+bar.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{S.fs=b.dataset.fs;go();});bar.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{S.ff=b.dataset.ff;go();});}
 bindActs(chips);
 const ys=$('ysel');if(ys)ys.onchange=e=>{S.year=+e.target.value;go();};}
-function clickCountry(c){if(S.mode===0){S.c=c;S.cmp=S.cmp.filter(x=>x!==c);}else if(S.mode===1){if(!S.nextB){S.a=c;S.nextB=true;}else{S.b=c;S.nextB=false;}}else if(S.mode===2){S.imp=c;S.expo=S.who===1?c:S.expo;}else if(S.mode===4){S.calc.dest=c;}else{S.mode=0;S.c=c;}go();}
+function clickCountry(c){if(S.mode===0){S.c=c;S.cmp=S.cmp.filter(x=>x!==c);}else if(S.mode===1){if(!S.nextB){S.a=c;S.nextB=true;}else{S.b=c;S.nextB=false;}}else if(S.mode===2){S.imp=c;S.expo=S.who===1?c:S.expo;}else if(S.mode===4){S.calc.dest=c;}else if(S.mode===5){S.me=c;}else if(S.mode===6){S.mode=1;S.a='BRA';S.b=c;}else if(S.mode===7){return;}else{S.mode=0;S.c=c;}go();}
 
 /* ---------- modo 0: país ---------- */
 async function mode0(){const c=byIso[S.c]?S.c:'PRY';S.c=c;const C=byIso[c],y=yi();
@@ -340,8 +343,13 @@ h+=`<div class="card"><h3>${X('Brasil mês a mês (Comex Stat)','Brasil mes a me
 else if(BRm.im[c]||BRm.ex[c]){const a=BRm.im[c]||BRm.months.map(()=>0),b=BRm.ex[c]||BRm.months.map(()=>0);const s=[{n:X(`Brasil compra de ${cn(c)}`,`Brasil le compra a ${cn(c)}`,`Brazil buys from ${cn(c)}`),c:'#0d7680',v:a},{n:X(`Brasil vende para ${cn(c)}`,`Brasil le vende a ${cn(c)}`,`Brazil sells to ${cn(c)}`),c:'#990f3d',v:b}];
 h+=`<div class="card"><h3>${X('Comércio com o Brasil, mês a mês','Comercio con Brasil, mes a mes','Trade with Brazil, monthly')}</h3><p class="sub">Comex Stat · ${X('até','hasta','to')} ${esc(BRm.months.at(-1))}</p>${chartDiv({l:lab,s})}${legendHTML(s)}</div>`;}}
 h+=`<div class="card"><h3>${X('Compras por setor','Compras por sector','Purchases by sector')}</h3>${rowsHTML(sec.map(r=>({t:SECN[r.i][LI()],v:r.v})),im)}</div>`;
+const te=(d.te&&d.te[Y]||[]),cus=(d.cus&&d.cus[Y]||[]);
+if(te.length)h+=`<div class="card"><h3>${X('O que vende','Lo que vende','What it sells')}</h3>${rowsHTML(te.slice(0,12).map(r=>({t:pn(r[0]),s:`${X('SH','SA','HS')} ${code(pad(r[0]))}`,v:r[1],act:`p|${pad(r[0])}`})),ex)}<h4>${X('Para quem vende','A quién le vende','Top customers')}</h4>${rowsHTML(cus.slice(0,8).map(r=>({t:cn(r[0]),v:r[1],act:`b|${r[0]}|${c}`})),ex)}</div>`;
+const t22=new Map(((d.ti&&d.ti['2022'])||[]).map(r=>[r[0],r]));const ch=((d.ti&&d.ti['2024'])||[]).filter(r=>r[2]>0&&t22.has(r[0])&&t22.get(r[0])[2]>0).map(r=>{const o=t22.get(r[0]);const a=o[1]/o[2],b=r[1]/r[2];return {k:r[0],v:r[1],g:(b-a)/a*100,p:b*1000};}).sort((a,b)=>b.g-a.g);
+if(ch.length>3)h+=`<div class="card"><h3>📈 ${X(`Preços pagos por ${cn(c)}, 2022→2024`,`Precios pagados por ${cn(c)}, 2022→2024`,`Prices paid by ${cn(c)}, 2022→2024`)}</h3><p class="sub">${X('US$ por tonelada nos principais itens comprados.','US$ por tonelada en los principales ítems comprados.','US$ per tonne on main purchases.')}</p>${rowsHTML(ch.slice(0,6).concat(ch.slice(-4).reverse()).map(r=>({t:pn(r.k),s:`${num(r.p)} US$/t`,v:Math.abs(r.g),vt:pctTxt(r.g),act:`p|${pad(r.k)}`,warn:r.g>0})))}</div>`;
+h+=await lpiCard(c);h+=await fxCard(c);h+=notesCard('c:'+c);
 h+=`<div class="acts"><button class="btn" id="dl">${X('Baixar CSV','Descargar CSV','Download CSV')}</button>${shareBtn()}</div>`;
-$('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('panel'));
+$('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('panel'));bindNotes($('panel'));
 const ac=$('addcmp');if(ac){ac.outerHTML=`<div class="srch" id="cmps" style="max-width:300px"></div>`;searchBox($('cmps'),'+ '+X('Comparar com…','Comparar con…','Compare with…'),countryItems,x=>{if(x!==c&&!S.cmp.includes(x))S.cmp.push(x);go();});}
 $('dl').onclick=()=>csv(`importacoes_${c}_${S.year}`,['tipo','codigo','nome','valor_mil_usd','toneladas'],[...(d.ti[Y]||[]).map(r=>['produto',pad(r[0]),pn(r[0]),r[1],r[2]]),...sup.map(r=>['fornecedor',r[0],cn(r[0]),r[1],''])]);}
 async function compareCard(list){const y=yi(),Y=String(S.year);const ds=await Promise.all(list.map(c=>J(`data/c/${c}.json`)));
@@ -377,7 +385,16 @@ $('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('pane
 $('dl').onclick=()=>csv(`comercio_${A}_${B}`,['comprador','vendedor','codigo','nome','valor_2024_mil_usd'],[...(aFromB?aFromB[3]:[]).map(r=>[A,B,pad(r[0]),pn(r[0]),r[1]]),...(bFromA?bFromA[3]:[]).map(r=>[B,A,pad(r[0]),pn(r[0]),r[1]])]);}
 
 /* ---------- modo 2: produto ---------- */
-async function mode2(){const p=S.p,h4=p.slice(0,4),y=yi();let d;try{d=await J(`data/p/${h4}.json`);}catch(e){$('panel').innerHTML=`<p class="note">${X('Escolha um produto.','Elegí un producto.','Pick a product.')}</p>`;return;}
+let SIM=null;
+function simBind(){const el=$('sim');if(!el||!SIM||SIM.rows.filter(r=>r.pr).length<2)return;const R=SIM.rows.filter(r=>r.pr);const tot=d3.sum(R,r=>r.v);
+el.innerHTML=`<h4>🔀 ${X('Simulador de diversificação','Simulador de diversificación','Diversification simulator')}</h4><div class="calc"><label class="fld">${X('Tirar de','Sacar de','Move from')}<select id="sfrom">${R.map(r=>`<option value="${r.o}">${esc(cn(r.o))}</option>`).join('')}</select></label><label class="fld">${X('Passar para','Pasar a','Move to')}<select id="sto">${R.map((r,i)=>`<option value="${r.o}" ${i===1?'selected':''}>${esc(cn(r.o))}</option>`).join('')}</select></label><label class="fld">${X('Parcela','Porción','Share')} <span id="spv">30%</span><input type="range" id="sp" min="0" max="100" value="30"></label></div><div id="sout" class="kpis" style="margin-top:8px"></div>`;
+const calc=()=>{const f=$('sfrom').value,t=$('sto').value,sh=+$('sp').value/100;$('spv').textContent=Math.round(sh*100)+'%';
+const vols=Object.fromEntries(R.map(r=>[r.o,r.q]));const mv=(vols[f]||0)*sh;if(f!==t){vols[f]-=mv;vols[t]=(vols[t]||0)+mv;}
+const pr=Object.fromEntries(R.map(r=>[r.o,r.pr]));const cost=Object.entries(vols).reduce((s,[o,q])=>s+q*pr[o],0),q=d3.sum(Object.values(vols));const newAvg=cost/q;
+const sh0=d3.max(R,r=>r.q)/d3.sum(R,r=>r.q),sh1=d3.max(Object.values(vols))/q;
+$('sout').innerHTML=`<div class="kpi"><span>${X('Preço médio atual','Precio medio actual','Current avg price')}</span><b>${num(SIM.avg)} US$/t</b></div><div class="kpi"><span>${X('Preço médio simulado','Precio medio simulado','Simulated avg price')}</span><b>${num(newAvg)} US$/t</b>${pctTxt(pct(newAvg,SIM.avg))}</div><div class="kpi"><span>${X('Maior fornecedor (volume)','Mayor proveedor (volumen)','Top supplier (volume)')}</span><b>${num(sh0*100,0)}% → ${num(sh1*100,0)}%</b></div>`;};
+['sfrom','sto','sp'].forEach(id=>$(id).oninput=calc);calc();}
+async function mode2(){SIM=null;const p=S.p,h4=p.slice(0,4),y=yi();let d;try{d=await J(`data/p/${h4}.json`);}catch(e){$('panel').innerHTML=`<p class="note">${X('Escolha um produto.','Elegí un producto.','Pick a product.')}</p>`;return;}
 const [T,LP,BRh,BRc]=await Promise.all([JS(`data/t/${h4}.json`),JS(`data/long/p/${h4}.json`),JS('data/br/h4.json'),JS('data/br/h4c.json')]);const LC=await JS('data/long/c.json');
 const side=S.who===1?'ex':'im';const src=p.length===4?d.a[side]:((d.s[p]||{})[side]||{});
 const vals={};let tot=0;for(const k in src){vals[k]=src[k][y];tot+=src[k][y];}
@@ -391,8 +408,9 @@ const kids=p.length===4?Object.keys(d.s).map(k=>({k,v:Object.values(d.s[k][side=
 const prevTot=y?Object.values(src).reduce((s,x)=>s+x[y-1],0):null;
 let h=`<div class="card wide"><p class="sub">${X('SH','SA','HS')} ${code(p)} · ${S.year}</p><h2>${esc(anyName(p))}</h2>${p.length===6?`<p class="sub cl" title="${esc(hn(h4))}">${esc(hn(h4))}</p>`:''}
 <div class="kpis"><div class="kpi"><span>${X('Total mundial','Total mundial','World total')}</span><b>${money(tot)}</b>${pctTxt(pct(tot,prevTot))}</div><div class="kpi"><span>${X('Países','Países','Countries')}</span><b>${list.length}</b></div><div class="kpi"><span>Top 1</span><b class="tx">${list[0]?esc(cn(list[0].k)):'—'}</b>${list[0]?`<i>${num(list[0].v/tot*100,1)}%</i>`:''}</div>
-<div class="kpi"><span>${X('Tarifa média NMF','Arancel medio NMF','Average MFN tariff')}</span><b>${Object.keys(tar).length?num(d3.mean(Object.values(tar)),1)+'%':'—'}</b></div></div>
-<div class="acts" style="margin-top:10px"><button class="btn pri" data-act="calc|${p.length===6?p:(kids[0]?kids[0].k:p)}|${imp}|">${X('Calcular custo de importação','Calcular costo de importación','Import cost calculator')}</button>${ext(newsUrl(anyName(p).split(/[,;(—]/)[0]),X('Notícias do produto','Noticias del producto','Product news'))}${+h4.slice(0,2)<=24?ext('https://www.worldfoodmap.org/',X('World Food Map (alimentos)','World Food Map (alimentos)','World Food Map (food)')):''}${p.length===6?`<button class="btn" data-act="p|${h4}">↑ ${X('SH','SA','HS')} ${h4}</button>`:''}</div></div>`;
+${(()=>{const ex=p.length===4?d.a.ex:((d.s[p]||{}).ex||{});const te=Object.values(ex).reduce((s,x)=>s+x[y],0);const tp=Object.entries(ex).sort((a,b)=>b[1][y]-a[1][y])[0];if(!tp)return '';const sh=tp[1][y]/te;return `<div class="kpi"><span>${X('Maior vendedor','Mayor vendedor','Top seller')}</span><b class="tx">${esc(cn(tp[0]))}</b><i class="${sh>=.5?'dn':''}">${num(sh*100,0)}% ${X('da oferta','de la oferta','of supply')}${sh>=.5?' ⚠':''}</i></div>`;})()}<div class="kpi"><span>${X('Tarifa média NMF','Arancel medio NMF','Average MFN tariff')}</span><b>${Object.keys(tar).length?num(d3.mean(Object.values(tar)),1)+'%':'—'}</b></div></div>
+<div class="acts" style="margin-top:10px"><button class="btn pri" data-act="calc|${p.length===6?p:(kids[0]?kids[0].k:p)}|${imp}|">${X('Calcular custo de importação','Calcular costo de importación','Import cost calculator')}</button>${ext(newsUrl(anyName(p).split(/[,;(—]/)[0]),X('Notícias do produto','Noticias del producto','Product news'))}${+h4.slice(0,2)<=24?ext('https://www.worldfoodmap.org/',X('World Food Map (alimentos)','World Food Map (alimentos)','World Food Map (food)')):''}${p.length===6?`<button class="btn" data-act="p|${h4}">↑ ${X('SH','SA','HS')} ${h4}</button>`:''}<button class="btn" id="addlist">${inList(p)?'★ '+X('Na minha lista','En mi lista','In my list'):'+ '+X('Minha lista','Mi lista','My list')}</button><div class="srch" id="pcmp" style="max-width:300px"></div></div></div>`;
+if(S.pc&&S.pc!==p)h+=await productCompare(p,S.pc);
 if(S.who===2){const tl=Object.entries(tar).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
 h+=`<div class="card"><h3>${X('Tarifas de importação (NMF)','Aranceles de importación (NMF)','Import tariffs (MFN)')}</h3><p class="sub">WITS-UNCTAD TRAINS · ${X('tarifa aplicada a países sem acordo; acordos (ex.: Mercosul) podem reduzir a zero.','arancel aplicado a países sin acuerdo; los acuerdos (ej.: Mercosur) pueden reducirlo a cero.','rate for countries without agreements; agreements (e.g. Mercosur) may cut it to zero.')}</p>${rowsHTML(tl.slice(0,40).map(r=>({t:cn(r.k),v:r.v,vt:num(r.v,1)+'%',x:T&&T._y?String(T._y[EU.includes(r.k)?'EUN':r.k]||''):'',act:`c|${r.k}`})))}</div>`;}
 else h+=`<div class="card"><h3>${S.who?X('Quem vende','Quién vende','Who sells'):X('Quem compra','Quién compra','Who buys')} · ranking</h3>${list.length?rowsHTML(list.slice(0,25).map(r=>({t:cn(r.k),v:r.v,act:`c|${r.k}`,x:`${num(r.v/tot*100,1)}% ${r.pv?'· '+(r.v>=r.pv?'▲':'▼')+num(Math.abs((r.v-r.pv)/r.pv*100),0)+'%':''}${r.q?' · '+num(r.v*1000/r.q)+' US$/t':''}${tar[r.k]!=null&&!S.who?' · '+num(tar[r.k],1)+'%':''}`}))):`<p class="empty">—</p>`}</div>`;
@@ -404,7 +422,7 @@ h+=`<div class="card"><h3>${X('Preço por origem','Precio por origen','Price by 
 <label class="fld">${X('País comprador','País comprador','Buying country')}<select id="impsel">${imps.map(c=>`<option value="${c}" ${c===ii?'selected':''}>${esc(cn(c))}</option>`).join('')}</select></label>
 <div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>${X('Origem','Origen','Origin')}</th><th class="n">US$</th><th class="n">t</th><th class="n">US$/t</th><th class="n">${X('vs. média','vs. promedio','vs. avg')}</th></tr></thead><tbody>
 ${rows.map(r=>`<tr class="${best&&r.o===best.o?'best':''}"><td>${esc(cn(r.o))}</td><td class="n">${money(r.v)}</td><td class="n">${r.q?num(r.q):'—'}</td><td class="n">${r.pr?num(r.pr):'—'}</td><td class="n">${r.pr&&avg?pctTxt((r.pr-avg)/avg*100):''}</td></tr>`).join('')}</tbody></table></div>
-<p class="sub" style="margin-top:6px">${X('Preço médio = valor ÷ toneladas declaradas. Diferenças refletem qualidade, mix de modelos e frete. Use como referência de negociação.','Precio medio = valor ÷ toneladas declaradas. Las diferencias reflejan calidad, mezcla de modelos y flete. Usalo como referencia de negociación.','Average price = value ÷ declared tonnes. Differences reflect quality, model mix and freight. Use as a negotiation reference.')}</p></div>`;
+<p class="sub" style="margin-top:6px">${X('Preço médio = valor ÷ toneladas declaradas. Diferenças refletem qualidade, mix de modelos e frete. Use como referência de negociação.','Precio medio = valor ÷ toneladas declaradas. Las diferencias reflejan calidad, mezcla de modelos y flete. Usalo como referencia de negociación.','Average price = value ÷ declared tonnes. Differences reflect quality, model mix and freight. Use as a negotiation reference.')}</p><div id="sim"></div></div>`;SIM={rows,avg,imp:ii};
 /* oportunidades */
 const ex=byIso[S.expo]?S.expo:'PRY';const imAll=d.s[k6].im||{};
 const opp=Object.entries(imAll).map(([c,v])=>{const g=v[0]>0?(v[2]-v[0])/v[0]*100:null;const o=(O[c]||[]).find(r=>r[0]===ex);const sh=o?o[1]/v[2]*100:0;return {c,v:v[2],g,sh,t:tar[c]};}).filter(r=>r.c!==ex&&r.v>=500&&r.g!=null).map(r=>(r.sc=Math.log10(r.v)*(1+Math.max(-50,Math.min(r.g,200))/100)*(1-r.sh/100)*(r.t!=null?1-Math.min(r.t,30)/60:1),r)).sort((a,b)=>b.sc-a.sc).slice(0,12);
@@ -419,8 +437,10 @@ const orig=(BRc&&BRc.h4[h4])||[];h+=`<div class="card"><h3>${X('Brasil: compras 
 <div class="kpis"><div class="kpi"><span>${X('Últimos 12 meses','Últimos 12 meses','Last 12 months')}</span><b>${money(l12)}</b>${p12?pctTxt(pct(l12,p12)):''}</div><div class="kpi"><span>US$/t</span><b>${kg?num(l12/kg*1000):'—'}</b></div></div>
 ${chartDiv({type:'bar',l:lab,v:a[0]})}<h4>${X('De onde o Brasil comprou (12 meses)','De dónde compró Brasil (12 meses)','Where Brazil bought from (12 months)')}</h4>${rowsHTML(orig.slice(0,8).map(r=>({t:cn(r[0]),v:r[1],x:r[2]?num(r[1]/r[2]*1000)+' US$/t':'',act:`b|BRA|${r[0]}`})))}</div>`;}
 if(kids.length>1)h+=`<div class="card"><h3>${X('Detalhar por subposição (6 dígitos)','Detallar por subpartida (6 dígitos)','Break down by subheading (6 digits)')}</h3>${rowsHTML(kids.map(r=>({t:pn(r.k),s:`${X('SH','SA','HS')} ${code(r.k)}`,v:r.v,act:`p|${r.k}`})),tot)}</div>`;
+h+=notesCard('p:'+p);h+=await trendsCards();
 h+=`<div class="acts"><button class="btn" id="dl">${X('Baixar CSV','Descargar CSV','Download CSV')}</button>${shareBtn()}</div>`;
 $('panel').innerHTML=h;bindActs($('panel'));bindShare($('panel'));charts($('panel'));
+bindNotes($('panel'));simBind();const al=$('addlist');if(al)al.onclick=()=>{toggleList(p);go();};searchBox($('pcmp'),X('Comparar com outro produto…','Comparar con otro producto…','Compare with another product…'),productItems,q=>{S.pc=q;go();});const px=$('pcx');if(px)px.onclick=()=>{S.pc=null;go();};
 const is=$('impsel');if(is)is.onchange=e=>{S.imp=e.target.value;go();};const es=$('exsel');if(es)es.onchange=e=>{S.expo=e.target.value;go();};
 $('dl').onclick=()=>csv(`produto_${p}_${side}_${S.year}`,['pais','iso3','valor_mil_usd','participacao_%','tarifa_nmf_%'],list.map(r=>[cn(r.k),r.k,r.v,(r.v/tot*100).toFixed(2),tar[r.k]!=null?tar[r.k].toFixed(2):'']));}
 
@@ -487,6 +507,127 @@ searchBox($('cd'),X('Destino: ','Destino: ','Destination: ')+cn(dest),countryIte
 searchBox($('co'),X('Origem: ','Origen: ','Origin: ')+(cn(c.orig)||''),countryItems,x=>{c.orig=x;go();});
 $('panel').querySelectorAll('[data-k]').forEach(inp=>inp.onchange=()=>{c[inp.dataset.k]=inp.value;const pos=inp.dataset.k;mode4().then(()=>{const el=$('panel').querySelector(`[data-k="${pos}"]`);if(el)el.focus();});});}
 
+/* ---------- utilidades novas ---------- */
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function notesCard(key){const v=store.get('pc-note:'+key,'');return `<div class="card"><h3>📝 ${X('Minhas notas','Mis notas','My notes')}</h3><textarea class="inp" data-note="${esc(key)}" rows="4" style="width:100%;padding:8px;min-height:90px" placeholder="${esc(X('Anote fornecedores, contatos, preços negociados… (fica salvo só neste navegador)','Anotá proveedores, contactos, precios negociados… (queda guardado solo en este navegador)','Write suppliers, contacts, negotiated prices… (saved only in this browser)'))}">${esc(v)}</textarea></div>`;}
+function bindNotes(root){root.querySelectorAll('[data-note]').forEach(t=>t.oninput=()=>store.set('pc-note:'+t.dataset.note,t.value));}
+const myList=()=>store.get('pc-list',[]);
+const inList=p=>myList().some(x=>x.p===p);
+function toggleList(p){const l=myList();const i=l.findIndex(x=>x.p===p);if(i>=0)l.splice(i,1);else l.push({p,kw:defaultKw(p)});store.set('pc-list',l);}
+function defaultKw(p){const s=SUG.find(x=>x[0]===p||x[0]===p.slice(0,4));if(s)return s[1][1].split(' ')[0].toLowerCase();const n=(NAMES&&(p.length===4?NAMES.h4[p]:NAMES.h6[p]))||['','',''];return (n[1]||'').split(/[ ,;(—]/)[0].toLowerCase();}
+async function lpiCard(c){const I=await JS('data/ind.json');if(!I||!I.lpi[c])return '';const l=I.lpi[c];const K=[['cu',X('Alfândega','Aduana','Customs')],['in',X('Infraestrutura','Infraestructura','Infrastructure')],['sh',X('Embarques internacionais','Envíos internacionales','International shipments')],['lq',X('Qualidade logística','Calidad logística','Logistics quality')],['tr',X('Rastreamento','Rastreo','Tracking')],['ti',X('Pontualidade','Puntualidad','Timeliness')]];
+return `<div class="card"><h3>🚚 ${X('Desempenho logístico','Desempeño logístico','Logistics performance')} (LPI ${I.lpiYear})</h3><div class="kpis"><div class="kpi"><span>${X('Nota geral (1 a 5)','Nota general (1 a 5)','Overall (1 to 5)')}</span><b>${num(l.o,2)}</b></div></div>${rowsHTML(K.filter(k=>l[k[0]]!=null).map(k=>({t:k[1],v:l[k[0]],vt:num(l[k[0]],2)})))}<p class="sub" style="margin-top:6px">${X('Banco Mundial · quanto maior, mais fácil importar e exportar pelo país.','Banco Mundial · cuanto mayor, más fácil importar y exportar por el país.','World Bank · higher means easier to trade through the country.')}</p></div>`;}
+async function fxCard(c){const I=await JS('data/ind.json');if(!I)return '';const cur=CUR[c];const s=I.fx[c];let h='';
+if(s&&Object.keys(s).length>3&&c!=='USA'){const ys=Object.keys(s).sort();const ser=[{n:X(`Moeda local por US$ (${cur||c})`,`Moneda local por US$ (${cur||c})`,`Local currency per US$ (${cur||c})`),c:'#7a5195',v:ys.map(y=>s[y])}];
+h+=`<div class="card"><h3>💱 ${X('Câmbio frente ao dólar','Tipo de cambio frente al dólar','Exchange rate vs US$')}</h3>${chartDiv({l:ys,s:ser})}${legendHTML(ser)}<p class="sub" style="margin-top:6px">${X('Média anual oficial · Banco Mundial.','Promedio anual oficial · Banco Mundial.','Official annual average · World Bank.')}${FX&&cur&&FX.rates[cur]?` ${X('Hoje','Hoy','Today')}: ${num(FX.rates[cur],cur==='PYG'?0:3)}`:''}</p></div>`;}
+if(c==='BRA'&&I.brl){const ser=[{n:'R$/US$ (BCB, '+X('média mensal','promedio mensual','monthly average')+')',c:'#7a5195',v:I.brl.map(x=>x[1])}];h+=`<div class="card"><h3>💱 ${X('Dólar no Brasil, mês a mês','Dólar en Brasil, mes a mes','US$ in Brazil, monthly')}</h3>${chartDiv({l:I.brl.map(x=>x[0].slice(0,2)+'/'+x[0].slice(5)),s:ser})}${legendHTML(ser)}</div>`;}
+return h;}
+
+/* ---------- animação 1995–2024 ---------- */
+let anim=null;
+async function playYears(){const btn=$('play');if(anim){clearInterval(anim);anim=null;btn.textContent='▶ 1995–2024';go();return;}
+const LC=await J('data/long/c.json');btn.textContent='⏸ '+X('Parar','Detener','Stop');gArcs.selectAll('*').remove();
+const all=Object.values(LC.im).flat().filter(v=>v>0);const cols=PAL.val();const sc=d3.scaleQuantile().domain(all).range(cols);
+let i=0;const yl=d3.select('#map').selectAll('text.yearlab').data([0]).join('text').attr('class','yearlab clab').attr('x',30).attr('y',60).style('font-size','46px').style('opacity',.85);
+const step=()=>{const y=LC.y[i];gMap.selectAll('path').style('fill',f=>{const c=byGeo[f.id];const s=c&&LC.im[c.c];const v=s?s[i]:0;return v>0?sc(v):null;});yl.text(y);
+tipVal=iso=>{const s=LC.im[iso];return s?money(s[i])+' ('+y+')':'—';};
+const br=sc.quantiles();$('legend').innerHTML=`${X('Importações','Importaciones','Imports')} ${y}<div class="sw">${cols.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`;
+i++;if(i>=LC.y.length){clearInterval(anim);anim=null;btn.textContent='▶ 1995–2024';setTimeout(()=>{yl.remove();},2500);}};
+step();anim=setInterval(step,650);}
+
+/* ---------- comparar produtos, em alta, risco ---------- */
+async function productCompare(a,b){const [da,db,P,RK]=await Promise.all([J(`data/p/${a.slice(0,4)}.json`),J(`data/p/${b.slice(0,4)}.json`),JS('data/precos.json'),JS('data/risco.json')]);
+const pick=(d,p,side)=>p.length===4?d.a[side]:((d.s[p]||{})[side]||{});
+const stats=(d,p)=>{const im=pick(d,p,'im'),ex=pick(d,p,'ex');const t=k=>Object.values(k).reduce((s,x)=>s+x[2],0);const t0=Object.values(im).reduce((s,x)=>s+x[0],0);const ti=t(im),te=t(ex);
+const top=(o,n,tt)=>Object.entries(o).sort((x,y)=>y[1][2]-x[1][2]).slice(0,n).map(([k,v])=>`${esc(cn(k))} <small>${num(v[2]/tt*100,0)}%</small>`).join('<br>');
+const uv=P&&p.length===6&&P.uv[p]?P.uv[p]:null;return {ti,g:pct(ti,t0),buy:top(im,3,ti),sell:top(ex,3,te),uv,hhi:Object.values(ex).reduce((s,x)=>s+Math.pow(x[2]/te,2),0)};};
+const A=stats(da,a),B=stats(db,b);const rows=[[X('Compras mundiais 2024','Compras mundiales 2024','World imports 2024'),s=>money(s.ti)],[X('Crescimento 2022–24','Crecimiento 2022–24','Growth 2022–24'),s=>pctTxt(s.g)],[X('Preço médio mundial','Precio medio mundial','World average price'),s=>s.uv&&s.uv[2]?num(s.uv[2])+' US$/t':'—'],[X('Variação do preço 22–24','Variación del precio 22–24','Price change 22–24'),s=>s.uv&&s.uv[0]&&s.uv[2]?pctTxt(pct(s.uv[2],s.uv[0])):'—'],[X('Maiores compradores','Mayores compradores','Top buyers'),s=>s.buy],[X('Maiores vendedores','Mayores vendedores','Top sellers'),s=>s.sell],[X('Concentração da oferta (HHI)','Concentración de la oferta (HHI)','Supply concentration (HHI)'),s=>num(s.hhi,2)+(s.hhi>.25?' ⚠':'')]];
+return `<div class="card wide"><h3>${X('Comparação de produtos','Comparación de productos','Product comparison')}</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>${esc(code(a))} · ${esc(anyName(a).slice(0,70))}</th><th>${esc(code(b))} · ${esc(anyName(b).slice(0,70))} <button class="btn" style="min-height:28px;padding:0 8px" id="pcx">✕</button></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1](A)}</td><td>${r[1](B)}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin-top:6px">${X('HHI acima de 0,25 indica oferta muito concentrada em poucos países.','HHI por encima de 0,25 indica oferta muy concentrada en pocos países.','HHI above 0.25 means supply highly concentrated in few countries.')}</p></div>`;}
+async function trendsCards(){const [P,RK]=await Promise.all([JS('data/precos.json'),JS('data/risco.json')]);let h='';
+const hot=Object.entries(WORLD).filter(([k,v])=>v[2]>=1e6&&v[0]>0).map(([k,v])=>({k,v:v[2],g:(v[2]-v[0])/v[0]*100})).sort((a,b)=>b.g-a.g).slice(0,12);
+h+=`<div class="card"><h3>🔥 ${X('Em alta no mundo','En alza en el mundo','Rising worldwide')}</h3><p class="sub">${X('Maior crescimento das compras mundiais 2022→2024 (acima de US$ 1 bi).','Mayor crecimiento de las compras mundiales 2022→2024 (más de US$ 1 mil M).','Fastest-growing world imports 2022→2024 (over US$ 1bn).')}</p>${rowsHTML(hot.map(r=>({t:pn(r.k),s:code(r.k),v:r.v,x:pctTxt(r.g),act:`p|${r.k}`})))}</div>`;
+if(P){const up=Object.entries(P.uv).filter(([k,u])=>u[0]&&u[2]&&u[3]>=1e6).map(([k,u])=>({k,v:u[3],g:(u[2]-u[0])/u[0]*100,p:u[2]}));
+const mk=(arr,title)=>`<div class="card"><h3>${title}</h3><p class="sub">${X('Preço médio mundial (US$/t), 2022→2024, itens acima de US$ 1 bi.','Precio medio mundial (US$/t), 2022→2024, ítems de más de US$ 1 mil M.','World average price (US$/t), 2022→2024, items over US$ 1bn.')}</p>${rowsHTML(arr.map(r=>({t:pn(r.k),s:`${code(r.k)} · ${num(r.p)} US$/t`,v:Math.abs(r.g),vt:pctTxt(r.g),act:`p|${r.k}`,warn:r.g>0})))}</div>`;
+h+=mk(up.slice().sort((a,b)=>b.g-a.g).slice(0,12),'📈 '+X('Mais encareceram','Más se encarecieron','Biggest price increases'))+mk(up.slice().sort((a,b)=>a.g-b.g).slice(0,12),'📉 '+X('Mais baratearam','Más se abarataron','Biggest price drops'));}
+if(RK){const r=RK.list.filter(x=>x[3]>=.6).sort((a,b)=>b[1]-a[1]).slice(0,15);h+=`<div class="card"><h3>⚠ ${X('Risco de oferta mundial','Riesgo de oferta mundial','Global supply risk')}</h3><p class="sub">${X('Produtos (acima de US$ 500 mi) em que um único país vende 60% ou mais do total mundial.','Productos (más de US$ 500 M) en que un solo país vende el 60% o más del total mundial.','Products (over US$ 500M) where one country sells 60%+ of world supply.')}</p>${rowsHTML(r.map(x=>({t:pn(x[0]),s:`${cn(x[2])} · ${num(x[3]*100,0)}% · HHI ${num(x[4],2)}`,v:x[1],x:`${num(x[3]*100,0)}% ${x[2]}`,act:`p|${x[0]}`,warn:true})))}</div>`;}
+return h;}
+
+/* ---------- modo 5: minha lista ---------- */
+async function mode5(){const l=myList();const me=byIso[S.me]?S.me:'PRY';S.me=me;marks(me);gArcs.selectAll('*').remove();
+const [P,RK,D,LIC,BRh]=await Promise.all([JS('data/precos.json'),JS('data/risco.json'),JS('data/dncp.json'),JS('data/licitacoes.json'),JS('data/br/h4.json')]);
+const files=await Promise.all(l.map(x=>JS(`data/p/${x.p.slice(0,4)}.json`)));const tars=await Promise.all(l.map(x=>tariffOf(me,x.p)));
+const supply={};files.forEach((d,i)=>{if(!d)return;const p=l[i].p;const ex=p.length===4?d.a.ex:((d.s[p]||{}).ex||{});for(const k in ex)supply[k]=(supply[k]||0)+ex[k][2];});
+paint(supply,X('Quem vende os itens da minha lista (US$)','Quién vende los ítems de mi lista (US$)','Who sells my list items (US$)'));tipVal=i=>supply[i]?money(supply[i]):'—';
+const nz=t=>(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let h=`<div class="card wide"><h2>📋 ${X('Minha lista de compras','Mi lista de compras','My purchasing list')}</h2><p class="sub">${X('Seus itens ficam salvos só neste navegador. Adicione pela busca abaixo ou pelo botão "+ Minha lista" em qualquer produto.','Tus ítems quedan guardados solo en este navegador. Agregalos con la búsqueda o con el botón "+ Mi lista" en cualquier producto.','Items are saved only in this browser. Add via search or the "+ My list" button on any product.')}</p>
+<div class="calc"><div class="srch" id="ladd" style="max-width:none"></div><div class="srch" id="lme" style="max-width:none"></div></div></div>`;
+if(!l.length)h+=`<p class="note">${X('Sua lista está vazia. Exemplos: 8502 (geradores), 8706 (chassis), 9401 (cadeiras), 844332 (impressoras).','Tu lista está vacía. Ejemplos: 8502 (grupos electrógenos), 8706 (chasis), 9401 (sillas), 844332 (impresoras).','Your list is empty. Examples: 8502 (generating sets), 8706 (chassis), 9401 (seats).')} <a href="#" id="lex">${X('Adicionar exemplos','Agregar ejemplos','Add examples')}</a></p>`;
+l.forEach((it,i)=>{const p=it.p,d=files[i];if(!d){return;}const k6=p.length===6?p:null;const im=p.length===4?d.a.im:((d.s[p]||{}).im||{});const ex=p.length===4?d.a.ex:((d.s[p]||{}).ex||{});
+const wt=Object.values(im).reduce((s,x)=>s+x[2],0),w0=Object.values(im).reduce((s,x)=>s+x[0],0);const mine=im[me]?im[me][2]:0;
+const te=Object.values(ex).reduce((s,x)=>s+x[2],0);const topE=Object.entries(ex).sort((a,b)=>b[1][2]-a[1][2])[0];
+let best='—',orig=[];const k6b=k6||Object.keys(d.s).sort((a,b)=>((d.s[b].im||{})[me]||[0,0,0])[2]-((d.s[a].im||{})[me]||[0,0,0])[2])[0];
+if(k6b&&d.s[k6b]&&d.s[k6b].o&&d.s[k6b].o[me]){orig=d.s[k6b].o[me].filter(r=>r[2]>0).map(r=>({o:r[0],pr:r[1]*1000/r[2]})).sort((a,b)=>a.pr-b.pr);if(orig[0])best=`${esc(cn(orig[0].o))} · ${num(orig[0].pr)} US$/t`;}
+const uv=P&&P.uv[k6b];const kw=nz(it.kw||'');const dc=kw&&D?D.cls.filter(c=>nz(c[1]).includes(kw)).slice(0,1)[0]:null;const open=kw&&LIC?LIC.list.filter(t=>nz(t.t).includes(kw)||t.i.some(x=>nz(x[1]).includes(kw))):[];
+const br=BRh&&BRh.h4[p.slice(0,4)]?BRh.h4[p.slice(0,4)][0]:null;
+h+=`<div class="card"><p class="sub">${X('SH','SA','HS')} ${code(p)}</p><h3><a href="#" data-act="p|${p}">${esc(anyName(p).slice(0,110))}</a></h3>
+<table class="t"><tbody>
+<tr><td>${X('Compras mundiais 2024','Compras mundiales 2024','World imports 2024')}</td><td class="n">${money(wt)} ${pctTxt(pct(wt,w0))}</td></tr>
+<tr><td>${X(`Compras de ${cn(me)}`,`Compras de ${cn(me)}`,`${cn(me)} imports`)}</td><td class="n">${money(mine)}</td></tr>
+<tr><td>${X('Origem mais barata','Origen más barato','Cheapest origin')} (${cn(me)})</td><td class="n">${best}</td></tr>
+<tr><td>${X('Preço médio mundial','Precio medio mundial','World avg price')}${k6b&&!k6?` (${code(k6b)})`:''}</td><td class="n">${uv&&uv[2]?num(uv[2])+' US$/t '+(uv[0]?pctTxt(pct(uv[2],uv[0])):''):'—'}</td></tr>
+<tr><td>${X('Tarifa em','Arancel en','Tariff in')} ${esc(cn(me))}</td><td class="n">${tars[i]?num(tars[i].r,1)+'%':'—'}</td></tr>
+<tr><td>${X('Maior vendedor mundial','Mayor vendedor mundial','Top world seller')}</td><td class="n">${topE?`${esc(cn(topE[0]))} ${num(topE[1][2]/te*100,0)}%${topE[1][2]/te>=.5?' ⚠':''}`:'—'}</td></tr>
+${br?`<tr><td>${X('Brasil, últimos 12 meses','Brasil, últimos 12 meses','Brazil, last 12 months')}</td><td class="n">${money(br.slice(-12).reduce((a,b)=>a+b,0))}</td></tr>`:''}
+<tr><td>${X('Preço de referência do governo PY','Precio de referencia del Estado PY','PY government reference price')}</td><td class="n">${dc?`<a href="#" data-act="dc|${esc(dc[0])}">₲ ${num(dc[4])}/${esc(dc[7])}</a><br><small>${esc(dc[1].slice(0,50))}</small>`:'—'}</td></tr>
+<tr><td>${X('Licitações abertas no Paraguai','Licitaciones abiertas en Paraguay','Open tenders in Paraguay')}</td><td class="n">${open.length?`<a href="#" data-lic="${esc(it.kw)}">${open.length} ${X('abertas','abiertas','open')} →</a>`:'0'}</td></tr>
+</tbody></table>
+<div class="acts" style="margin-top:8px;align-items:flex-end"><label class="fld" style="flex:1 1 160px">${X('Palavra-chave (licitações e preços PY)','Palabra clave (licitaciones y precios PY)','Keyword (PY tenders & prices)')}<input class="inp" data-kw="${i}" value="${esc(it.kw||'')}"></label><button class="btn" data-act="calc|${k6b||p}|${me}|${orig[0]?orig[0].o:''}">${X('Custo','Costo','Cost')}</button><button class="btn" data-rm="${i}">✕ ${X('Remover','Quitar','Remove')}</button></div></div>`;});
+if(l.length)h+=`<div class="acts"><button class="btn" id="ldl">${X('Baixar CSV da lista','Descargar CSV de la lista','Download list CSV')}</button></div>`;
+$('panel').innerHTML=h;bindActs($('panel'));
+searchBox($('ladd'),'+ '+X('Adicionar produto (nome ou NCM)','Agregar producto (nombre o NCM)','Add product (name or code)'),productItems,p=>{if(!inList(p))toggleList(p);go();});
+searchBox($('lme'),X('Meu país: ','Mi país: ','My country: ')+cn(me),countryItems,c=>{S.me=c;go();});
+const ex=$('lex');if(ex)ex.onclick=e=>{e.preventDefault();store.set('pc-list',[{p:'8502',kw:'generador'},{p:'8706',kw:'chasis'},{p:'9401',kw:'silla'},{p:'844332',kw:'impresora'}]);go();};
+$('panel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const l=myList();l.splice(+b.dataset.rm,1);store.set('pc-list',l);go();});
+$('panel').querySelectorAll('[data-kw]').forEach(inp=>inp.onchange=()=>{const l=myList();l[+inp.dataset.kw].kw=inp.value.trim();store.set('pc-list',l);go();});
+$('panel').querySelectorAll('[data-lic]').forEach(a=>a.onclick=e=>{e.preventDefault();S.mode=7;S.lq=a.dataset.lic;go();window.scrollTo({top:0,behavior:'smooth'});});
+const dl=$('ldl');if(dl)dl.onclick=()=>csv('minha_lista',['codigo','nome','palavra_chave'],l.map(x=>[x.p,anyName(x.p),x.kw||'']));}
+
+/* ---------- modo 6: fronteira Foz / Paraná ---------- */
+async function mode6(){const F=await J('data/br/fronteira.json');const sc=S.fs||'foz',fl=S.ff||'im';const o=F[sc][fl];
+const lab=F.months.map(m=>m.slice(2).replace('-','/'));const n=F.months.length;const vals={};for(const k in o.c)vals[k]=o.c[k].slice(-12).reduce((a,b)=>a+b,0);
+paint(vals,fl==='im'?X('Origem (últimos 12 meses)','Origen (últimos 12 meses)','Origin (last 12 months)'):X('Destino (últimos 12 meses)','Destino (últimos 12 meses)','Destination (last 12 months)'));tipVal=i=>vals[i]?money(vals[i]):'—';
+marks('BRA','PRY');gArcs.selectAll('*').remove();if(fl==='im')arcs(Object.entries(vals).sort((a,b)=>b[1]-a[1]).slice(0,8),'BRA');
+const lastY=F.to.slice(0,4),lm=+F.to.slice(5);const ytd=F.months.map((m,i)=>m.startsWith(lastY)?o.tot[i]:0).reduce((a,b)=>a+b,0);const pytd=F.months.map((m,i)=>m.startsWith(String(+lastY-1))&&+m.slice(5)<=lm?o.tot[i]:0).reduce((a,b)=>a+b,0);
+const l12=o.tot.slice(-12).reduce((a,b)=>a+b,0),kg=o.t.slice(-12).reduce((a,b)=>a+b,0);
+const T=sc==='foz'?X('Alfândega de Foz do Iguaçu','Aduana de Foz do Iguaçu','Foz do Iguaçu customs'):X('Paraná (estado de origem/destino do produto)','Paraná (estado de origen/destino del producto)','Paraná state');
+let h=`<div class="card wide"><h2>${T}</h2><p class="sub">Comex Stat · ${X('atualizado em','actualizado el','updated')} ${esc(F.updated)} · ${X('até','hasta','to')} ${esc(F.to)}</p>
+<div class="kpis"><div class="kpi"><span>${fl==='im'?X('Importações 12 meses','Importaciones 12 meses','Imports 12 months'):X('Exportações 12 meses','Exportaciones 12 meses','Exports 12 months')}</span><b>${money(l12)}</b></div><div class="kpi"><span>${X(`Acumulado ${lastY}`,`Acumulado ${lastY}`,`${lastY} YTD`)}</span><b>${money(ytd)}</b>${pctTxt(pct(ytd,pytd))}</div><div class="kpi"><span>${X('Toneladas 12 meses','Toneladas 12 meses','Tonnes 12 months')}</span><b>${num(kg)}</b></div><div class="kpi"><span>${X('Paraguai no total','Paraguay en el total','Paraguay share')}</span><b>${o.c.PRY?num(o.c.PRY.slice(-12).reduce((a,b)=>a+b,0)/l12*100,1)+'%':'—'}</b></div></div>
+${sc==='foz'?`<p class="sub" style="margin-top:8px">${X('Inclui o que passa pela Ponte da Amizade e pelas unidades da Receita Federal em Foz. Não inclui o comércio informal de fronteira.','Incluye lo que pasa por el Puente de la Amistad y las unidades de la Receita Federal en Foz. No incluye el comercio informal de frontera.','Includes the Friendship Bridge and Federal Revenue units in Foz; excludes informal border trade.')}</p>`:''}</div>`;
+h+=`<div class="card wide"><h3>${X('Mês a mês','Mes a mes','Month by month')}</h3>${chartDiv({type:'bar',l:lab,v:o.tot})}</div>`;
+h+=`<div class="card"><h3>${fl==='im'?X('De onde vem','De dónde viene','Where it comes from'):X('Para onde vai','A dónde va','Where it goes')} (12 ${X('meses','meses','months')})</h3>${rowsHTML(Object.entries(vals).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>({t:cn(k),v,act:`b|${fl==='im'?'BRA':k}|${fl==='im'?k:'BRA'}`})),l12)}</div>`;
+h+=`<div class="card"><h3>${X('Principais produtos','Principales productos','Top products')} (12 ${X('meses','meses','months')})</h3>${rowsHTML(o.h.slice(0,20).map(r=>({t:hn(r[0]),s:`${X('SH','SA','HS')} ${r[0]}${r[2]?' · '+num(r[1]/r[2]*1000)+' US$/t':''}`,v:r[1],act:`p|${r[0]}`})),l12)}</div>`;
+h+=notesCard('fronteira:'+sc);
+$('panel').innerHTML=h;bindActs($('panel'));charts($('panel'));bindNotes($('panel'));}
+
+/* ---------- modo 7: licitações abertas ---------- */
+async function mode7(){const LI=await J('data/licitacoes.json');const pyg=FX&&FX.rates.PYG||7000;marks('PRY');gArcs.selectAll('*').remove();paint({PRY:1},X('Licitações abertas no Paraguai','Licitaciones abiertas en Paraguay','Open tenders in Paraguay'));tipVal=()=>'';
+const nz=t=>(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const qs=(S.lq||'').split(',').map(x=>nz(x.trim())).filter(Boolean);
+const CAT={goods:X('Bens','Bienes','Goods'),services:X('Serviços','Servicios','Services'),works:X('Obras','Obras','Works')};
+const list=LI.list.filter(t=>(!S.lc||t.c===S.lc)&&(!qs.length||qs.some(q=>nz(t.t).includes(q)||nz(t.b).includes(q)||t.i.some(x=>nz(x[1]).includes(q)))));
+const days=e=>Math.ceil((new Date(e)-new Date())/864e5);
+let h=`<div class="card wide"><h2>🔔 ${X('Licitações abertas no Paraguai','Licitaciones abiertas en Paraguay','Open tenders in Paraguay')}</h2><p class="sub">DNCP · ${X('atualizado','actualizado','updated')} ${esc(LI.updated)} · ${LI.n} ${X('processos com entrega de ofertas a partir de hoje','procesos con entrega de ofertas desde hoy','processes with bids due from today')}</p>
+<div class="calc"><label class="fld">${X('Palavras-chave (separe por vírgula)','Palabras clave (separá con coma)','Keywords (comma-separated)')}<input class="inp" id="lq" value="${esc(S.lq||'')}" placeholder="generador, silla, toner"></label><label class="fld">${X('Tipo','Tipo','Type')}<select id="lc"><option value="">${X('Todos','Todos','All')}</option>${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${S.lc===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
+<div class="acts" style="margin-top:8px">${myList().length?`<button class="btn" id="lmine">${X('Usar palavras da minha lista','Usar palabras de mi lista','Use my list keywords')}</button>`:''}${ext('https://www.contrataciones.gov.py/','DNCP')}</div>
+<p class="sub" style="margin-top:8px">${X('Atualizado todo dia. Confirme prazos e condições no portal da DNCP antes de ofertar.','Actualizado todos los días. Confirmá plazos y condiciones en el portal de la DNCP antes de ofertar.','Updated daily. Confirm deadlines and terms on the DNCP portal before bidding.')}</p></div>`;
+h+=list.length?list.map(t=>{const dd=days(t.e);return `<div class="card"><p class="sub">${esc(t.id)} · ${esc(CAT[t.c]||t.c)} · ${esc(t.m)}</p><h3>${esc(t.t)}</h3><p class="sub">${esc(t.b)}</p>
+<div class="kpis"><div class="kpi"><span>${X('Entrega de ofertas','Entrega de ofertas','Bids due')}</span><b class="${dd<=3?'dn':''}">${esc(t.e.slice(0,10).split('-').reverse().join('/'))}</b><i>${dd<=0?X('hoje','hoy','today'):dd+' '+X('dias','días','days')}</i></div><div class="kpi"><span>${X('Valor estimado','Monto estimado','Estimated value')}</span><b>${t.v?'₲ '+num(t.v/1e6,0)+' mi':'—'}</b><i>${t.v?'≈ '+money(t.v/pyg/1000):''}</i></div></div>
+${t.i.length?`<h4>${X('Itens','Ítems','Items')}</h4><ul style="margin:0;padding-left:18px;font-size:14px">${t.i.slice(0,5).map(x=>`<li>${esc(x[1])}${x[2]?` · ${num(x[2])} ${esc(x[3]||'')}`:''}</li>`).join('')}${t.i.length>5?`<li>+${t.i.length-5}</li>`:''}</ul>`:''}
+<div class="acts" style="margin-top:8px">${t.d[0]?ext(t.d[0],X('Documento do edital','Documento del llamado','Tender document')):''}</div></div>`;}).join(''):`<p class="note">${X('Nenhuma licitação aberta com esses filtros.','No hay licitaciones abiertas con esos filtros.','No open tenders match these filters.')}</p>`;
+$('panel').innerHTML=h;
+const lq=$('lq');let tm;lq.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.lq=lq.value;mode7().then(()=>{const e=$('lq');e.focus();e.setSelectionRange(e.value.length,e.value.length);});},350);};
+$('lc').onchange=e=>{S.lc=e.target.value;go();};const lm=$('lmine');if(lm)lm.onclick=()=>{S.lq=myList().map(x=>x.kw).filter(Boolean).join(', ');go();};}
+
+
 /* ---------- favoritos ---------- */
 const favGet=()=>{try{return JSON.parse(localStorage.getItem('pc-favs')||'[]');}catch(e){return [];}};
 const favSet=a=>{try{localStorage.setItem('pc-favs',JSON.stringify(a));}catch(e){}};
@@ -499,16 +640,17 @@ $('favadd').onclick=()=>{const a=favGet();const h=location.hash;if(!a.some(f=>f.
 document.addEventListener('click',e=>{if(!e.target.closest('.tr'))$('favp').classList.remove('on');});
 
 /* ---------- roteamento ---------- */
-const MN=['pais','entre','produto','compras-py','custo'];
-function hashOut(){const parts=[L,MN[S.mode]];if(S.mode===0)parts.push(S.c,S.year,S.cmp.join(','));if(S.mode===1)parts.push(S.a,S.b);if(S.mode===2)parts.push(S.p,S.year,['compra','vende','tarifa'][S.who],S.imp,S.expo);if(S.mode===3)parts.push(S.dc||'');if(S.mode===4)parts.push(S.calc.p,S.calc.dest,S.calc.orig||'');
+const MN=['pais','entre','produto','compras-py','custo','lista','fronteira','licitacoes'];
+function hashOut(){const parts=[L,MN[S.mode]];if(S.mode===0)parts.push(S.c,S.year,S.cmp.join(','));if(S.mode===1)parts.push(S.a,S.b);if(S.mode===2)parts.push(S.p,S.year,['compra','vende','tarifa'][S.who],S.imp,S.expo,S.pc||'');if(S.mode===5)parts.push(S.me);if(S.mode===6)parts.push(S.fs,S.ff);if(S.mode===7)parts.push(encodeURIComponent(S.lq||''),S.lc||'');if(S.mode===3)parts.push(S.dc||'');if(S.mode===4)parts.push(S.calc.p,S.calc.dest,S.calc.orig||'');
 const h='#'+parts.join('/').replace(/\/+$/,'');if(location.hash!==h)history.replaceState(null,'',h);}
 function hashIn(){const h=decodeURIComponent(location.hash.slice(1)).split('/');if(!h[0])return;if(['pt','es','en'].includes(h[0]))L=h[0];const m=MN.indexOf(h[1]);if(m<0)return;S.mode=m;
 if(m===0){if(h[2])S.c=h[2].toUpperCase();if(+h[3])S.year=+h[3];S.cmp=h[4]?h[4].split(',').filter(Boolean).slice(0,2):[];}
 if(m===1){if(h[2])S.a=h[2].toUpperCase();if(h[3])S.b=h[3].toUpperCase();}
-if(m===2){if(h[2])S.p=h[2];if(+h[3])S.year=+h[3];S.who=Math.max(0,['compra','vende','tarifa'].indexOf(h[4]||'compra'));if(h[5])S.imp=h[5];if(h[6])S.expo=h[6];}
+if(m===2){if(h[2])S.p=h[2];if(+h[3])S.year=+h[3];S.who=Math.max(0,['compra','vende','tarifa'].indexOf(h[4]||'compra'));if(h[5])S.imp=h[5];if(h[6])S.expo=h[6];S.pc=h[7]||null;}
+if(m===5){if(h[2])S.me=h[2];}if(m===6){S.fs=h[2]||'foz';S.ff=h[3]||'im';}if(m===7){S.lq=h[2]||'';S.lc=h[3]||'';}
 if(m===3){S.dc=h[2]||null;}
 if(m===4){if(h[2])S.calc.p=h[2];if(h[3])S.calc.dest=h[3];if(h[4])S.calc.orig=h[4];}}
-async function go(){renderChrome();hashOut();try{await [mode0,mode1,mode2,mode3,mode4][S.mode]();}catch(e){console.error(e);$('panel').innerHTML=`<p class="note">${X('Erro ao carregar os dados.','Error al cargar los datos.','Error loading data.')}</p>`;}}
+async function go(){if(anim){clearInterval(anim);anim=null;}d3.select('#map').selectAll('text.yearlab').remove();renderChrome();hashOut();try{await [mode0,mode1,mode2,mode3,mode4,mode5,mode6,mode7][S.mode]();}catch(e){console.error(e);$('panel').innerHTML=`<p class="note">${X('Erro ao carregar os dados.','Error al cargar los datos.','Error loading data.')}</p>`;}}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('pc-lang',L);}catch(e){}go();});
 window.addEventListener('hashchange',()=>{hashIn();go();});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>go());

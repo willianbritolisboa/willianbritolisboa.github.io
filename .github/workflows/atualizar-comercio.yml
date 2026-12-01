@@ -1,5 +1,6 @@
 name: Atualizar dados do mapa de comércio
-# Câmbio todo dia; Comex Stat (Brasil) no dia 12; compras públicas do Paraguai (DNCP) no dia 5.
+# Todo dia: câmbio e licitações abertas do Paraguai.
+# Dia 5: compras públicas do Paraguai (DNCP). Dia 12: Comex Stat (Brasil e fronteira de Foz/PR). Dia 15: indicadores (LPI e câmbio histórico).
 on:
   schedule:
     - cron: '17 9 * * *'
@@ -17,12 +18,17 @@ jobs:
       - run: pip install babel
       - name: Câmbio
         run: python comercio/scripts/fx.py
-      - name: Comex Stat (Brasil, mensal)
+      - name: Licitações abertas (Paraguai)
+        run: python comercio/scripts/licitacoes.py || echo "falhou, mantém dados anteriores"
+      - name: Comex Stat e fronteira (mensal)
         run: |
-          if [ "$(date -u +%d)" = "12" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python comercio/scripts/comexstat.py; fi
-      - name: Compras públicas do Paraguai (DNCP)
+          if [ "$(date -u +%d)" = "12" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python comercio/scripts/comexstat.py && python comercio/scripts/fronteira.py; fi
+      - name: Compras públicas do Paraguai (mensal)
         run: |
           if [ "$(date -u +%d)" = "05" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python comercio/scripts/dncp.py; fi
+      - name: Indicadores (mensal)
+        run: |
+          if [ "$(date -u +%d)" = "15" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python comercio/scripts/indicadores.py; fi
       - name: Salvar alterações
         run: |
           git config user.name "github-actions[bot]"

@@ -22,16 +22,22 @@ y0=str(int(upd['year'])-1)+'-01'
 months=[];d=datetime.date(int(y0[:4]),1,1)
 while d.strftime('%Y-%m')<=last: months.append(d.strftime('%Y-%m'));d=(d.replace(day=28)+datetime.timedelta(days=4)).replace(day=1)
 M={m:i for i,m in enumerate(months)}
+YS=[(f'{y}-01' if f'{y}-01'>=months[0] else months[0], f'{y}-12' if f'{y}-12'<=last else last) for y in sorted(set(m[:4] for m in months))]
+def postY(body):
+    out=[]
+    for a,b in YS:
+        bb=dict(body);bb['period']={'from':a,'to':b};out+=post(bb)
+    return out
 res={'updated':upd['updated'],'months':months,'im':{},'ex':{}}
 unk={}
 for flow,key in [('import','im'),('export','ex')]:
-    for r in post({'flow':flow,'monthDetail':True,'period':{'from':months[0],'to':last},'filters':[],'details':['country'],'metrics':['metricFOB']}):
+    for r in postY({'flow':flow,'monthDetail':True,'period':{'from':months[0],'to':last},'filters':[],'details':['country'],'metrics':['metricFOB']}):
         i=iso(r['country'])
         if not i: unk[r['country']]=unk.get(r['country'],0)+float(r['metricFOB']);continue
         arr=res[key].setdefault(i,[0]*len(months));arr[M[r['year']+'-'+r['monthNumber']]]+=round(float(r['metricFOB'])/1000)
 json.dump(res,open(os.path.join(OUT,'countries.json'),'w'),separators=(',',':'))
 h4={}
-for r in post({'flow':'import','monthDetail':True,'period':{'from':months[0],'to':last},'filters':[],'details':['heading'],'metrics':['metricFOB','metricKG']}):
+for r in postY({'flow':'import','monthDetail':True,'period':{'from':months[0],'to':last},'filters':[],'details':['heading'],'metrics':['metricFOB','metricKG']}):
     a=h4.setdefault(r['headingCode'],[[0]*len(months),[0]*len(months)]);k=M[r['year']+'-'+r['monthNumber']]
     a[0][k]+=round(float(r['metricFOB'])/1000);a[1][k]+=round(float(r['metricKG'])/1000)
 json.dump({'updated':upd['updated'],'months':months,'h4':h4},open(os.path.join(OUT,'h4.json'),'w'),separators=(',',':'))
