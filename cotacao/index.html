@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Como funciona uma cotação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro e didático, como o quadro de explicação de um jornal
+   IDEA: um palco de teatro onde cada executor da cotação entra em cena e mostra seus documentos
+   PICTURE: palco largo com quatro personagens; cada etapa abre uma tela com o documento real comentado
+   COLOUR and TYPE: rosa jornal, tinta escura, teal e bordô; Libre Franklin
+   LAYOUT: título, palco, linha do tempo clicável; telas sobrepostas com documento à esquerda e explicação à direita */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ece8);--mu:light-dark(#5a4f4b,#c7b9b2);--card:light-dark(#fff6f2,#2a201c);--paper:light-dark(#ffffff,#211915);--ln:light-dark(#e9c3b8,#4a3a33);--teal:light-dark(#0d7680,#4fc1c6);--tealbg:light-dark(#e3f3f3,#16302f);--cl:light-dark(#990f3d,#ff7aa0);--clbg:light-dark(#fbe4ea,#3a1a24);--warn:light-dark(#8a5a00,#f2c46b);--warnbg:light-dark(#fff1d6,#3a2c12);--stage:light-dark(#fff1ec,#241b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:14px;color:var(--teal)}
+.lang{display:flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}
+.lang button{font-size:14px;min-height:40px;padding:0 16px;border:0;background:transparent;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:18px 0 8px;text-wrap:balance}
+.lead{color:var(--mu);max-width:62ch;margin:0 0 20px;font-size:17px}
+.stagebox{background:var(--stage);border:1px solid var(--ln);border-radius:16px;padding:8px}
+#stage{display:block;width:100%;height:auto}
+.ch{cursor:pointer;transition:opacity .4s}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
+.btn{font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:500}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.prog{flex:1 1 160px;height:6px;background:var(--ln);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .5s}
+.cnt{font-size:14px;color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.step{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;transition:background .3s,border-color .3s}
+.step .sel{all:unset;cursor:pointer;display:block}
+.step b{display:block;font-weight:800;font-size:16px;line-height:1.25}
+.step span{display:block;font-size:14px;color:var(--mu);margin-top:4px}
+.step .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pill{font-size:13px;font-weight:500;display:inline-block;padding:2px 10px;border-radius:999px}
+.open{font-size:14px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer;font-weight:500}
+.step.on{border-color:var(--teal);background:var(--tealbg)}
+.hint{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--tealbg);color:var(--ink);font-size:15px}
+.foot{border-top:1px solid var(--ln);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mu)}
+.foot a{color:var(--cl)}
+#doc{transition:transform .9s ease}#bub{transition:opacity .3s}
+dialog{width:min(1000px,calc(100% - 20px));max-height:calc(100dvh - 20px);border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(20,12,10,.55)}
+.dh{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--ln);padding:14px 18px;display:flex;gap:12px;align-items:center}
+.dh h2{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.15;font-weight:800;flex:1}
+.dh small{display:block;font-size:13px;color:var(--mu);font-weight:400;margin-bottom:2px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--paper);cursor:pointer;font-size:22px;line-height:1;flex:none}
+.db{padding:16px 18px 6px}
+.db>p.intro{margin:0 0 14px;color:var(--mu);max-width:70ch}
+.df{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:12px 18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.anat{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.paper{background:var(--paper);border:1px solid var(--ln);border-radius:12px;padding:14px;box-shadow:0 1px 0 var(--ln)}
+.paper .ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:6px;font-weight:800}
+.paper .ph span{font-weight:400;color:var(--mu);font-size:14px}
+.fld{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:10px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px dashed var(--ln);padding:9px 6px;cursor:pointer;border-radius:6px}
+.fld:hover{background:var(--card)}
+.fld.on{background:var(--tealbg);outline:2px solid var(--teal)}
+.fld .k{font-size:13px;color:var(--mu)}
+.fld .v{font-size:15px}
+.exp{position:sticky;top:76px;background:var(--tealbg);border-radius:12px;padding:16px}
+.exp h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.exp p{margin:0 0 8px}
+.exp .tip{font-size:14px;color:var(--mu);margin:0}
+.box{background:var(--paper);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:14px 0}
+.box h3{margin:0 0 8px;font-size:17px;font-weight:800}
+.box ul{margin:0;padding-left:20px}.box li{margin:3px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+.tbl th{font-size:13px;color:var(--mu);font-weight:500}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--tealbg);color:var(--teal)}.wa{background:var(--warnbg);color:var(--warn)}.no{background:var(--clbg);color:var(--cl)}
+.sup{cursor:pointer}.sup:hover td{background:var(--card)}.sup.cur td{background:var(--tealbg)}
+.sup input{width:22px;height:22px;accent-color:#0d7680}
+.status{margin-top:10px;padding:10px 14px;border-radius:10px;font-weight:500}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--paper);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.prop{background:var(--paper);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.prop h3{margin:0 0 6px;font-size:16px;font-weight:800}
+.chk{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;padding:7px 4px;border-bottom:1px dashed var(--ln);cursor:pointer;text-align:left;font-size:14px;border-radius:6px}
+.chk:hover{background:var(--card)}.chk.on{outline:2px solid var(--teal);background:var(--tealbg)}
+.chk em{font-style:normal;color:var(--mu)}
+.ctrls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.ctrls label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
+.ctrls input[type=checkbox]{width:22px;height:22px;accent-color:#0d7680}
+.ctrls input[type=range]{width:180px;accent-color:#0d7680}
+.best{background:var(--tealbg);font-weight:800}
+.win{outline:2px solid var(--teal);outline-offset:-2px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--paper);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:clamp(20px,3vw,28px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mu)}
+.ladder{display:grid;gap:8px}
+.rung{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--paper);transition:all .3s}
+.rung.on{border-color:var(--teal);background:var(--tealbg);font-weight:800}
+.flow{display:flex;gap:6px;flex-wrap:wrap;counter-reset:f;margin:0;padding:0;list-style:none}
+.flow li{counter-increment:f;flex:1 1 140px;background:var(--paper);border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:14px}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;margin-right:6px}
+.sample{font-size:12px;color:var(--mu);margin:8px 0 0}
+@media(max-width:820px){.steps,.props{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.anat{grid-template-columns:minmax(0,1fr)}.exp{position:static;order:-1}.kpis{grid-template-columns:minmax(0,1fr)}.fld{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(max-width:640px){.hm{display:none}}
+@media(max-width:480px){.steps,.props{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#doc,.prog i,.rung{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+<div class="top"><span class="brand">Portal Compradores</span>
+<div class="lang" role="group" aria-label="Idioma"><button id="lpt" aria-pressed="true">Português</button><button id="les" aria-pressed="false">Español</button></div></div>
+<h1 id="h1">Como funciona uma cotação, do pedido ao pedido de compra</h1>
+<p class="lead" id="lead"></p>
+<div class="stagebox"><svg id="stage" viewBox="0 0 760 300" role="img" aria-labelledby="stt"><title id="stt">Palco com solicitante, comprador, fornecedor e diretoria</title>
+<rect x="0" y="244" width="760" height="56" fill="var(--ln)" opacity=".45"/>
+<g id="chars"></g>
+<g id="doc"><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#ffffff" stroke="#888780"/><line x1="-6" y1="-6" x2="6" y2="-6" stroke="#b4b2a9" stroke-width="1.5"/><line x1="-6" y1="0" x2="6" y2="0" stroke="#b4b2a9" stroke-width="1.5"/><line x1="-6" y1="6" x2="3" y2="6" stroke="#b4b2a9" stroke-width="1.5"/></g>
+<g id="bub"><rect id="br" y="14" height="44" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><path id="bt" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><text id="bx" y="42" style="font:500 20px 'Libre Franklin',sans-serif;fill:var(--ink)"></text></g>
+</svg></div>
+<div class="ctl"><button class="btn" id="pp"></button><button class="btn" id="rs"></button><button class="btn pri" id="ov"></button><div class="prog"><i id="bar"></i></div><span class="cnt" id="cnt"></span></div>
+<div class="steps" id="steps"></div>
+<p class="hint" id="hint"></p>
+</div>
+<div class="band foot"><span id="by"></span><span>Instagram: <a href="https://www.instagram.com/portalcompradores/">@portalcompradores</a></span></div>
+<dialog id="dlg" aria-labelledby="dt">
+<div class="dh"><h2 id="dt"></h2><button class="x" id="dx" aria-label="Fechar">×</button></div>
+<div class="db" id="dbody"></div>
+<div class="df"><button class="btn" id="dprev"></button><button class="btn pri" id="dnext"></button></div>
+</dialog>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+let L='pt';try{if(location.hash==='#es')L='es';}catch(e){}
+const t=a=>Array.isArray(a)?a[L==='pt'?0:1]:a;
+const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const C=[{x:110,shirt:'#378ADD',bg:'#E6F1FB',fg:'#0C447C',acc:'hat'},{x:290,shirt:'#1D9E75',bg:'#E1F5EE',fg:'#085041',acc:'clip'},{x:470,shirt:'#D85A30',bg:'#FAECE7',fg:'#712B13',acc:'box'},{x:650,shirt:'#534AB7',bg:'#EEEDFE',fg:'#3C3489',acc:'tie'}];
+const U={
+h1:['Como funciona uma cotação, do pedido ao pedido de compra','Cómo funciona una cotización, del pedido a la orden de compra'],
+lead:['Seis etapas e quatro personagens. Toque numa etapa ou num personagem para abrir o documento real daquela etapa, comentado item por item.','Seis etapas y cuatro personajes. Tocá una etapa o un personaje para abrir el documento real de esa etapa, explicado ítem por ítem.'],
+names:[['Solicitante','Comprador','Fornecedor','Diretoria'],['Solicitante','Comprador','Proveedor','Dirección']],
+pause:['Pausar','Pausar'],play:['Continuar','Continuar'],restart:['Recomeçar','Reiniciar'],openCur:['Abrir esta etapa','Abrir esta etapa'],view:['Ver modelo','Ver modelo'],
+step:['Etapa','Etapa'],of:['de','de'],by:['Criado por Willian Aparecido de Brito Lisboa','Creado por Willian Aparecido de Brito Lisboa'],
+hint:['Cada etapa abre uma tela com um modelo para explorar: clique nos campos, marque fornecedores, equalize o frete e veja quem aprova. Os dados são fictícios, só para exemplo.','Cada etapa abre una pantalla con un modelo para explorar: hacé clic en los campos, marcá proveedores, equipará el flete y mirá quién aprueba. Los datos son ficticios, solo de ejemplo.'],
+prev:['← Etapa anterior','← Etapa anterior'],next:['Próxima etapa →','Siguiente etapa →'],fin:['Concluir','Finalizar'],close:['Fechar','Cerrar'],
+sample:['Dados fictícios de exemplo.','Datos ficticios de ejemplo.'],
+tapf:['Toque num campo para ver a explicação.','Tocá un campo para ver la explicación.']};
+const S=[
+[["Requisição de compra","Requisición de compra"],["A área solicitante informa o que precisa, a quantidade, a especificação e o prazo.","El área solicitante indica qué necesita, la cantidad, la especificación y el plazo."],0,["Preciso de 50 cadeiras!","¡Necesito 50 sillas!"]],
+[["Pesquisa de fornecedores","Búsqueda de proveedores"],["O comprador seleciona fornecedores qualificados, de preferência três ou mais.","El comprador selecciona proveedores calificados, idealmente tres o más."],1,["Quem pode fornecer isso?","¿Quién puede proveer esto?"]],
+[["Envio da solicitação (RFQ)","Envío de la solicitud (RFQ)"],["Todos recebem as mesmas especificações, condições e data limite.","Todos reciben las mismas especificaciones, condiciones y fecha límite."],1,["RFQ enviada, prazo sexta!","¡RFQ enviada, plazo el viernes!"]],
+[["Recebimento das propostas","Recepción de las propuestas"],["Confere preço, prazo, frete, impostos, garantia e condições de pagamento.","Revisá precio, plazo, flete, impuestos, garantía y condiciones de pago."],2,["Segue nossa proposta!","¡Ahí va nuestra propuesta!"]],
+[["Mapa comparativo e negociação","Cuadro comparativo y negociación"],["Equaliza as propostas, compara lado a lado e negocia com os melhores.","Equiparás las propuestas, comparás lado a lado y negociás con los mejores."],1,["Consegue 8% de desconto?","¿Me hacés 8% de descuento?"]],
+[["Aprovação e pedido de compra","Aprobación y orden de compra"],["A alçada aprova a vencedora e o pedido é emitido ao fornecedor.","La instancia de aprobación elige a la ganadora y se emite la orden al proveedor."],3,["Aprovado, pode emitir!","¡Aprobado, emitila!"]]];
+
+/* ---------- conteúdo das telas ---------- */
+const RC=[
+[["Nº da requisição","Nº de requisición"],"RC-2026-0418",["Número único que permite rastrear a compra do pedido até o pagamento. Sem número, não há histórico nem auditoria.","Número único que permite rastrear la compra desde el pedido hasta el pago. Sin número no hay historial ni auditoría."]],
+[["Data e área","Fecha y área"],["01/12/2026 · Administrativo","01/12/2026 · Administración"],["Quem pede e quando. A data marca o início do prazo interno de atendimento (lead time de compras).","Quién pide y cuándo. La fecha marca el inicio del plazo interno de atención (lead time de compras)."]],
+[["Centro de custo","Centro de costo"],["CC 4102 · Escritório central","CC 4102 · Oficina central"],["Mostra qual orçamento paga a compra. O comprador confere se há saldo antes de cotar.","Muestra qué presupuesto paga la compra. El comprador revisa si hay saldo antes de cotizar."]],
+[["Descrição do item","Descripción del ítem"],["Cadeira de escritório ergonômica","Silla de oficina ergonómica"],["Nome claro e genérico, sem marca, para não direcionar a compra a um único fornecedor.","Nombre claro y genérico, sin marca, para no direccionar la compra a un solo proveedor."]],
+[["Especificação técnica","Especificación técnica"],["Encosto em tela, apoio lombar, braços reguláveis, rodízios, conforme NR-17, suporta 120 kg","Respaldo de malla, apoyo lumbar, brazos regulables, ruedas, según norma ergonómica, soporta 120 kg"],["O coração da requisição. Quanto mais objetiva, mais comparáveis serão as propostas. Especificação vaga gera propostas diferentes entre si.","El corazón de la requisición. Cuanto más objetiva, más comparables serán las propuestas. Una especificación vaga genera propuestas distintas entre sí."]],
+[["Quantidade e unidade","Cantidad y unidad"],["50 unidades (un)","50 unidades (un)"],["Sempre com a unidade de medida (un, cx, kg, m). Erro de unidade é um dos erros mais caros em compras.","Siempre con la unidad de medida (un, caja, kg, m). Un error de unidad es de los más caros en compras."]],
+[["Prazo necessário","Plazo necesario"],["Até 15/01/2027","Hasta el 15/01/2027"],["Data em que o item precisa estar disponível. Prazo realista evita compras emergenciais, que quase sempre custam mais.","Fecha en que el ítem tiene que estar disponible. Un plazo realista evita compras de emergencia, que casi siempre cuestan más."]],
+[["Local de entrega","Lugar de entrega"],["Almoxarifado central, doca 2","Depósito central, muelle 2"],["Define o frete e a logística. Muda o preço quando o fornecedor cobra frete à parte.","Define el flete y la logística. Cambia el precio cuando el proveedor cobra el flete aparte."]],
+[["Justificativa","Justificación"],["Substituição de cadeiras com mais de 8 anos de uso","Reemplazo de sillas con más de 8 años de uso"],["Explica por que a compra é necessária. Ajuda na aprovação e evita compras sem necessidade real.","Explica por qué la compra es necesaria. Ayuda en la aprobación y evita compras sin necesidad real."]],
+[["Anexos","Adjuntos"],["Foto do modelo atual, laudo ergonômico","Foto del modelo actual, informe ergonómico"],["Fotos, desenhos e laudos reduzem as dúvidas dos fornecedores e o vai e vem de perguntas.","Fotos, planos e informes reducen las dudas de los proveedores y el ida y vuelta de preguntas."]],
+[["Aprovação do gestor","Aprobación del jefe"],["Aprovado por M. Souza em 01/12","Aprobado por M. Souza el 01/12"],["Primeira alçada: o gestor da área confirma que a necessidade é real antes de acionar compras.","Primera instancia: el jefe del área confirma que la necesidad es real antes de activar compras."]]];
+
+const SUP=[
+{n:'Alfa Móveis Corporativos',c:'Curitiba/PR',st:'ok',sc:92,d:[1,1,1,1,1,1]},
+{n:'Beta Office',c:'Foz do Iguaçu/PR',st:'ok',sc:88,d:[1,1,1,1,1,1]},
+{n:'Gama Mobiliário',c:'Cascavel/PR',st:'ok',sc:85,d:[1,1,1,1,1,1]},
+{n:'Delta Assentos',c:'São Paulo/SP',st:'wa',sc:79,d:[1,0,1,1,1,1]},
+{n:'Ômega Equipamentos',c:'Ciudad del Este/PY',st:'no',sc:null,d:[1,1,0,0,0,0]}];
+const DOCS=[["CNPJ / RUC ativo","CNPJ / RUC activo"],["Certidões negativas em dia","Certificados de cumplimiento al día"],["Contrato social","Contrato social / estatuto"],["Dados bancários conferidos","Datos bancarios verificados"],["Compliance (DDI) aprovado","Compliance (DDI) aprobado"],["Avaliação de desempenho","Evaluación de desempeño"]];
+const STL={ok:["Homologado","Homologado"],wa:["Pendente","Pendiente"],no:["Em homologação","En homologación"]};
+
+const RFQ=[
+[["Assunto","Asunto"],["RFQ 0418 · 50 cadeiras ergonômicas","RFQ 0418 · 50 sillas ergonómicas"],["Assunto com número e objeto. Facilita a busca e evita que a proposta se perca na caixa de entrada.","Asunto con número y objeto. Facilita la búsqueda y evita que la propuesta se pierda en la bandeja de entrada."]],
+[["Objeto e especificação","Objeto y especificación"],["Conforme RC-2026-0418, especificação em anexo","Según RC-2026-0418, especificación adjunta"],["Todos recebem exatamente a mesma especificação. É isso que torna as propostas comparáveis e o processo justo.","Todos reciben exactamente la misma especificación. Eso hace que las propuestas sean comparables y el proceso justo."]],
+[["Quantidade e entrega","Cantidad y entrega"],["50 un · Almoxarifado central, até 15/01/2027","50 un · Depósito central, hasta el 15/01/2027"],["Local e data de entrega mudam frete e prazo de fabricação. Informe sempre.","El lugar y la fecha de entrega cambian el flete y el plazo de fabricación. Informalos siempre."]],
+[["O que a proposta deve trazer","Qué debe traer la propuesta"],["Preço unitário e total, impostos destacados, frete CIF, prazo, pagamento, garantia, validade mínima de 30 dias","Precio unitario y total, impuestos detallados, flete CIF, plazo, pago, garantía, validez mínima de 30 días"],["Pedir os mesmos campos de todos evita propostas incompletas e economiza dias de cobrança.","Pedir los mismos campos a todos evita propuestas incompletas y ahorra días de reclamos."]],
+[["Prazo para resposta","Plazo de respuesta"],["Até 05/12/2026, 17h","Hasta el 05/12/2026, 17 h"],["Data e hora iguais para todos. Proposta fora do prazo só entra se todos tiverem a mesma chance.","Fecha y hora iguales para todos. Una propuesta fuera de plazo solo entra si todos tienen la misma chance."]],
+[["Critério de escolha","Criterio de elección"],["Menor preço total equalizado que atenda à especificação","Menor precio total equiparado que cumpla la especificación"],["Dizer o critério antes evita discussões depois e deixa a escolha auditável.","Decir el criterio antes evita discusiones después y deja la elección auditable."]],
+[["Dúvidas","Consultas"],["Por escrito, para compras@empresa.com; respostas enviadas a todos","Por escrito, a compras@empresa.com; las respuestas se envían a todos"],["Se um fornecedor pergunta, todos recebem a resposta. Ninguém pode ter informação privilegiada.","Si un proveedor pregunta, todos reciben la respuesta. Nadie puede tener información privilegiada."]]];
+const RESP=[
+[["Fornecedor","Proveedor"],"Alfa Móveis Corporativos · CNPJ 00.000.000/0001-00",["Identificação completa de quem propõe. Confira se é a mesma empresa homologada.","Identificación completa de quien propone. Revisá que sea la misma empresa homologada."]],
+[["Referência","Referencia"],["Resposta à RFQ 0418","Respuesta a la RFQ 0418"],["Liga a proposta à solicitação certa. Sem isso, o mapa pode misturar cotações.","Vincula la propuesta con la solicitud correcta. Sin eso, el cuadro puede mezclar cotizaciones."]],
+[["Preço unitário","Precio unitario"],"R$ 890,00",["Base da comparação. Confira se é por unidade mesmo, e não por caixa ou kit.","Base de la comparación. Revisá que sea por unidad y no por caja o kit."]],
+[["Preço total","Precio total"],"R$ 44.500,00",["Unitário × quantidade. Refaça a conta: erros de soma acontecem mais do que parece.","Unitario × cantidad. Rehacé la cuenta: los errores de suma pasan más de lo que parece."]],
+[["Impostos","Impuestos"],["ICMS e IPI inclusos","ICMS e IPI incluidos"],["Impostos inclusos ou não mudam muito o valor final. Sem essa linha, não dá para comparar.","Impuestos incluidos o no cambian mucho el valor final. Sin esta línea no se puede comparar."]],
+[["Frete","Flete"],["CIF, entregue no almoxarifado","CIF, entregado en el depósito"],["CIF: o fornecedor paga o frete. FOB: você paga ou retira. FOB parece mais barato até somar o frete.","CIF: el proveedor paga el flete. FOB: vos pagás o retirás. FOB parece más barato hasta sumar el flete."]],
+[["Prazo de entrega","Plazo de entrega"],["28 dias corridos após o pedido","28 días corridos después de la orden"],["Compare com a data da requisição. Prazo que estoura a necessidade não serve, mesmo sendo barato.","Compará con la fecha de la requisición. Un plazo que excede la necesidad no sirve, aunque sea barato."]],
+[["Pagamento","Pago"],["30 dias após a nota fiscal","30 días después de la factura"],["Prazo de pagamento é dinheiro: pagar em 30 dias preserva o caixa da empresa.","El plazo de pago es plata: pagar a 30 días preserva la caja de la empresa."]],
+[["Garantia","Garantía"],["5 anos estrutura, 1 ano tecido","5 años estructura, 1 año tela"],["Garantia maior reduz custo de manutenção. Entra na decisão de desempate.","Una garantía mayor reduce el costo de mantenimiento. Cuenta para desempatar."]],
+[["Validade","Validez"],["30 dias","30 días"],["Até quando o preço vale. Proposta vencida precisa ser reconfirmada antes do pedido.","Hasta cuándo vale el precio. Una propuesta vencida debe reconfirmarse antes de la orden."]],
+[["Exceções","Excepciones"],["Nenhuma","Ninguna"],["Aqui o fornecedor diz o que não atende. Leia sempre: é onde moram as surpresas.","Acá el proveedor dice qué no cumple. Leelo siempre: ahí viven las sorpresas."]]];
+
+const CRIT=[
+[["Especificação","Especificación"],["Atende ao que foi pedido? Se não atende, a proposta não entra no mapa, mesmo sendo a mais barata.","¿Cumple lo pedido? Si no cumple, la propuesta no entra al cuadro aunque sea la más barata."]],
+[["Preço unitário","Precio unitario"],["Confira unidade, quantidade e se a conta do total fecha.","Revisá unidad, cantidad y si la cuenta del total cierra."]],
+[["Impostos","Impuestos"],["Todos precisam estar na mesma base: impostos inclusos ou todos sem impostos.","Todos tienen que estar en la misma base: con impuestos incluidos o todos sin impuestos."]],
+[["Frete","Flete"],["FOB exige somar o frete para comparar com quem entrega CIF.","FOB exige sumar el flete para comparar con quien entrega CIF."]],
+[["Prazo","Plazo"],["Precisa caber na data da requisição.","Tiene que entrar en la fecha de la requisición."]],
+[["Pagamento","Pago"],["À vista pesa no caixa; prazo maior costuma ser melhor para a empresa.","Al contado pesa en la caja; un plazo mayor suele ser mejor para la empresa."]],
+[["Garantia","Garantía"],["Compare tempo e o que a garantia cobre.","Compará el tiempo y qué cubre la garantía."]],
+[["Validade","Validez"],["Sem validade informada, peça por escrito antes de seguir.","Sin validez informada, pedila por escrito antes de seguir."]]];
+const PROPS=[
+{n:'Alfa',v:[['ok',['Atende','Cumple']],['ok','R$ 890,00'],['ok',['Inclusos','Incluidos']],['ok','CIF'],['ok',['28 dias','28 días']],['ok',['30 dias','30 días']],['ok',['5 anos','5 años']],['ok',['30 dias','30 días']]]},
+{n:'Beta',v:[['ok',['Atende','Cumple']],['ok','R$ 845,00'],['ok',['Inclusos','Incluidos']],['wa',['FOB + R$ 2.400','FOB + R$ 2.400']],['ok',['35 dias','35 días']],['wa',['À vista','Al contado']],['ok',['3 anos','3 años']],['wa',['15 dias','15 días']]]},
+{n:'Gama',v:[['ok',['Atende','Cumple']],['ok','R$ 910,00'],['ok',['Inclusos','Incluidos']],['ok','CIF'],['ok',['20 dias','20 días']],['ok','28/56'],['ok',['5 anos','5 años']],['wa',['Não informou','No informó']]]}];
+
+const PC=[
+[["Nº do pedido","Nº de orden"],"PC-2026-1107",["Número que o fornecedor vai citar na nota fiscal. É o que liga pedido, entrega e pagamento.","Número que el proveedor va a citar en la factura. Une orden, entrega y pago."]],
+[["Fornecedor","Proveedor"],"Alfa Móveis Corporativos",["O vencedor do mapa, com o mesmo cadastro homologado.","El ganador del cuadro, con el mismo registro homologado."]],
+[["Referências","Referencias"],"RC-2026-0418 · RFQ 0418",["Ligam o pedido à requisição e à cotação: a trilha completa para auditoria.","Vinculan la orden con la requisición y la cotización: el rastro completo para auditoría."]],
+[["Item e quantidade","Ítem y cantidad"],["50 cadeiras ergonômicas, conforme especificação","50 sillas ergonómicas, según especificación"],["Repete a especificação aprovada. O que não está escrito no pedido não pode ser cobrado na entrega.","Repite la especificación aprobada. Lo que no está escrito en la orden no se puede exigir en la entrega."]],
+[["Valor","Valor"],"",["O valor negociado, não o da proposta original. Confira unitário, total e desconto.","El valor negociado, no el de la propuesta original. Revisá unitario, total y descuento."]],
+[["Pagamento e frete","Pago y flete"],["30 dias após NF · CIF","30 días después de la factura · CIF"],["Exatamente o que foi acordado na negociação.","Exactamente lo acordado en la negociación."]],
+[["Entrega","Entrega"],["Almoxarifado central, até 15/01/2027","Depósito central, hasta el 15/01/2027"],["Local, data e horário de recebimento. O almoxarifado confere tudo contra o pedido.","Lugar, fecha y horario de recepción. El depósito controla todo contra la orden."]],
+[["Aprovação","Aprobación"],["Diretoria · 02/12/2026","Dirección · 02/12/2026"],["Assinatura da alçada correta para o valor. Sem ela, o pedido não deve sair.","Firma de la instancia correcta para el valor. Sin ella, la orden no debe salir."]],
+[["Condições gerais","Condiciones generales"],["Multa por atraso, garantia, aceite","Multa por atraso, garantía, aceptación"],["As regras do jogo: o que acontece se atrasar, se vier com defeito ou diferente do pedido.","Las reglas del juego: qué pasa si se atrasa, si viene con defecto o distinto a lo pedido."]]];
+
+let neg={eq:true,disc:5};
+const BASE={A:{u:890,fr:0},B:{u:845,fr:2400},G:{u:910,fr:0}};
+function totals(){const q=50;const a=BASE.A.u*q*(1-neg.disc/100),b=BASE.B.u*q+(neg.eq?BASE.B.fr:0),g=BASE.G.u*q;return {A:a,B:b,G:g};}
+
+function anat(items,title,sub){return `<div class="anat"><div class="paper"><div class="ph">${title}<span>${sub}</span></div>${items.map((f,i)=>`<button class="fld" data-i="${i}"><span class="k">${t(f[0])}</span><span class="v">${t(f[1])}</span></button>`).join('')}</div><div class="exp" aria-live="polite"><h3></h3><p></p><p class="tip">${t(U.tapf)}</p></div></div>`;}
+function bindAnat(root,items){const fs=[...root.querySelectorAll('.fld')],h=root.querySelector('.exp h3'),p=root.querySelector('.exp p');
+const sel=i=>{fs.forEach((f,j)=>f.classList.toggle('on',j===i));h.textContent=t(items[i][0]);p.textContent=t(items[i][2]);};
+fs.forEach((f,i)=>f.onclick=()=>sel(i));sel(0);}
+
+const M=[
+{intro:['Tudo começa aqui. Uma requisição completa economiza dias de perguntas e evita comprar a coisa errada.','Todo empieza acá. Una requisición completa ahorra días de preguntas y evita comprar lo equivocado.'],
+r:()=>anat(RC,t(['Requisição de compra','Requisición de compra']),'RC-2026-0418')+`<div class="box"><h3>${t(['Erros comuns','Errores comunes'])}</h3><ul>${[['Especificar pela marca em vez da função','Especificar por marca en lugar de la función'],['Esquecer a unidade de medida','Olvidar la unidad de medida'],['Prazo “para ontem”, que obriga a comprar caro','Plazo “para ayer”, que obliga a comprar caro'],['Requisição sem centro de custo ou sem aprovação','Requisición sin centro de costo o sin aprobación']].map(x=>`<li>${t(x)}</li>`).join('')}</ul></div>`,
+b:r=>bindAnat(r,RC)},
+{intro:['Só entra na cotação quem está homologado. Marque os fornecedores que você convidaria: a cotação só é válida com três ou mais. Toque numa linha para ver a ficha.','Solo entra a la cotización quien está homologado. Marcá los proveedores que invitarías: la cotización solo es válida con tres o más. Tocá una fila para ver la ficha.'],
+r:()=>`<div class="ctrls"><label><input type="checkbox" id="onlyok"> ${t(['Mostrar só homologados','Mostrar solo homologados'])}</label></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>${t(['Convidar','Invitar'])}</th><th>${t(['Fornecedor','Proveedor'])}</th><th class="hm">${t(['Cidade','Ciudad'])}</th><th>Status</th><th class="n">${t(['Nota','Nota'])}</th></tr></thead><tbody>${SUP.map((s,i)=>`<tr class="sup" data-i="${i}" data-st="${s.st}"><td><input type="checkbox" aria-label="${t(['Convidar','Invitar'])} ${s.n}" ${s.st!=='ok'?'disabled':''} ${i<3?'checked':''}></td><td>${s.n}</td><td class="hm">${s.c}</td><td><span class="tag ${s.st}">${t(STL[s.st])}</span></td><td class="n">${s.sc??'—'}</td></tr>`).join('')}</tbody></table></div>
+<div class="status" id="qst"></div>
+<div class="anat" style="margin-top:14px"><div class="paper" id="ficha"></div><div class="exp"><h3>${t(['Por que três ou mais?','¿Por qué tres o más?'])}</h3><p>${t(['Com três propostas há concorrência real, um preço de referência e uma escolha que se explica sozinha numa auditoria.','Con tres propuestas hay competencia real, un precio de referencia y una elección que se explica sola en una auditoría.'])}</p><p class="tip">${t(['Fornecedor pendente ou em homologação não pode ser convidado até regularizar os documentos.','Un proveedor pendiente o en homologación no puede ser invitado hasta regularizar sus documentos.'])}</p></div></div><p class="sample">${t(U.sample)}</p>`,
+b:r=>{const rows=[...r.querySelectorAll('.sup')],st=r.querySelector('#qst'),fi=r.querySelector('#ficha');
+const upd=()=>{const n=r.querySelectorAll('.sup input:checked').length;st.className='status '+(n>=3?'ok':'wa');st.textContent=n>=3?t([`${n} fornecedores convidados: cotação válida.`,`${n} proveedores invitados: cotización válida.`]):t([`Só ${n} convidado(s). Selecione ao menos 3.`,`Solo ${n} invitado(s). Seleccioná al menos 3.`]);};
+const show=i=>{const s=SUP[i];rows.forEach((x,j)=>x.classList.toggle('cur',j===i));fi.innerHTML=`<div class="ph">${s.n}<span>${s.c}</span></div>${DOCS.map((d,k)=>`<div class="fld" style="cursor:default"><span class="k">${t(d)}</span><span class="v"><span class="tag ${s.d[k]?'ok':'no'}">${s.d[k]?t(['Em dia','Al día']):t(['Pendente','Pendiente'])}</span></span></div>`).join('')}`;};
+rows.forEach((x,i)=>{x.onclick=e=>{if(e.target.tagName!=='INPUT')show(i);};x.querySelector('input').onchange=upd;});
+r.querySelector('#onlyok').onchange=e=>rows.forEach(x=>x.style.display=e.target.checked&&x.dataset.st!=='ok'?'none':'');
+upd();show(0);}},
+{intro:['A RFQ (solicitação de cotação) é igual para todos. Veja a solicitação enviada e uma resposta bem feita, campo a campo.','La RFQ (solicitud de cotización) es igual para todos. Mirá la solicitud enviada y una respuesta bien hecha, campo por campo.'],
+r:()=>`<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="0">${t(['Solicitação enviada','Solicitud enviada'])}</button><button role="tab" aria-selected="false" data-t="1">${t(['Resposta do fornecedor','Respuesta del proveedor'])}</button></div><div id="tabc"></div><p class="sample">${t(U.sample)}</p>`,
+b:r=>{const c=r.querySelector('#tabc'),bs=[...r.querySelectorAll('[role=tab]')];
+const go=k=>{bs.forEach((b,j)=>b.setAttribute('aria-selected',j===k));const it=k?RESP:RFQ;c.innerHTML=anat(it,k?t(['Proposta comercial','Propuesta comercial']):'RFQ 0418',k?'Alfa':'compras@empresa.com');bindAnat(c,it);};
+bs.forEach((b,j)=>b.onclick=()=>go(j));go(0);}},
+{intro:['Chegaram três propostas. Antes de comparar preço, confira se cada uma está completa e na mesma base. Toque num item para entender o que conferir.','Llegaron tres propuestas. Antes de comparar precio, revisá si cada una está completa y en la misma base. Tocá un ítem para entender qué revisar.'],
+r:()=>`<div class="props">${PROPS.map((p,pi)=>`<div class="prop"><h3>${p.n}</h3>${p.v.map((v,k)=>`<button class="chk" data-k="${k}"><span>${t(CRIT[k][0])}</span><span class="tag ${v[0]}">${t(v[1])}</span></button>`).join('')}<div class="status ${p.v.some(v=>v[0]!=='ok')?'wa':'ok'}" style="font-size:14px">${p.v.some(v=>v[0]!=='ok')?t(['Pedir complemento ou ajustar','Pedir complemento o ajustar']):t(['Completa','Completa'])}</div></div>`).join('')}</div>
+<div class="exp" style="position:static;margin-top:12px" aria-live="polite"><h3></h3><p></p></div><p class="sample">${t(U.sample)}</p>`,
+b:r=>{const cs=[...r.querySelectorAll('.chk')],h=r.querySelector('.exp h3'),p=r.querySelector('.exp p');
+const sel=k=>{cs.forEach(c=>c.classList.toggle('on',+c.dataset.k===k));h.textContent=t(CRIT[k][0]);p.textContent=t(CRIT[k][1]);};cs.forEach(c=>c.onclick=()=>sel(+c.dataset.k));sel(3);}},
+{intro:['O mapa coloca tudo na mesma base. Desligue a equalização do frete e veja como a Beta parece mais barata sem ser. Depois simule o desconto negociado com a Alfa.','El cuadro pone todo en la misma base. Desactivá la equiparación del flete y mirá cómo Beta parece más barata sin serlo. Después simulá el descuento negociado con Alfa.'],
+r:()=>`<div class="ctrls"><label><input type="checkbox" id="eq"> ${t(['Equalizar frete (somar FOB)','Equiparar flete (sumar FOB)'])}</label><label>${t(['Desconto da Alfa','Descuento de Alfa'])} <input type="range" id="ds" min="0" max="10" step="1"> <b id="dsv"></b></label></div>
+<div class="scroll"><table class="tbl" id="map"></table></div><div class="kpis" id="kp"></div>
+<div class="box"><h3>${t(['Como negociar bem','Cómo negociar bien'])}</h3><ul>${[['Negocie com base no mapa, sem revelar o preço do concorrente.','Negociá con base en el cuadro, sin revelar el precio del competidor.'],['Negocie prazo, frete e pagamento, não só preço.','Negociá plazo, flete y pago, no solo precio.'],['Nunca invente propostas para pressionar.','Nunca inventes propuestas para presionar.'],['Registre o acordo por escrito antes do pedido.','Dejá el acuerdo por escrito antes de la orden.']].map(x=>`<li>${t(x)}</li>`).join('')}</ul></div><p class="sample">${t(U.sample)}</p>`,
+b:r=>{const eq=r.querySelector('#eq'),ds=r.querySelector('#ds');eq.checked=neg.eq;ds.value=neg.disc;
+const draw=()=>{neg.eq=eq.checked;neg.disc=+ds.value;r.querySelector('#dsv').textContent=neg.disc+'%';const T=totals();const vals=[T.A,T.B,T.G],mn=Math.min(...vals),mx=Math.max(...vals),av=vals.reduce((a,b)=>a+b)/3,wi=vals.indexOf(mn);
+const rows=[[['Preço unitário','Precio unitario'],[brl(890*(1-neg.disc/100)),brl(845),brl(910)]],[['Frete','Flete'],['CIF',neg.eq?'FOB + '+brl(2400):'FOB','CIF']],[['Prazo de entrega','Plazo de entrega'],[t(['28 dias','28 días']),t(['35 dias','35 días']),t(['20 dias','20 días'])]],[['Pagamento','Pago'],[t(['30 dias','30 días']),t(['À vista','Al contado']),'28/56']],[['Garantia','Garantía'],[t(['5 anos','5 años']),t(['3 anos','3 años']),t(['5 anos','5 años'])]]];
+r.querySelector('#map').innerHTML=`<thead><tr><th></th>${['Alfa','Beta','Gama'].map((n,i)=>`<th class="n${i===wi?' best':''}">${n}${i===wi?' ★':''}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr><td>${t(x[0])}</td>${x[1].map((v,i)=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr><td><b>${t(['Total para 50 un','Total por 50 un'])}</b></td>${vals.map((v,i)=>`<td class="n${i===wi?' best win':''}">${brl(v)}</td>`).join('')}</tr></tbody>`;
+r.querySelector('#kp').innerHTML=`<div class="kpi"><span>${t(['Vencedora','Ganadora'])}</span><b>${['Alfa','Beta','Gama'][wi]}</b></div><div class="kpi"><span>${t(['Saving sobre a maior proposta','Ahorro sobre la mayor propuesta'])}</span><b>${brl(mx-mn)}</b><span>${((mx-mn)/mx*100).toFixed(1).replace('.',',')}%</span></div><div class="kpi"><span>${t(['Saving sobre a média','Ahorro sobre el promedio'])}</span><b>${brl(av-mn)}</b><span>${((av-mn)/av*100).toFixed(1).replace('.',',')}%</span></div>`;};
+eq.onchange=draw;ds.oninput=draw;draw();}},
+{intro:['Quem aprova depende do valor. Mova o valor e veja a alçada mudar. Depois explore o pedido de compra, o documento que vira compromisso com o fornecedor.','Quién aprueba depende del valor. Mové el valor y mirá cómo cambia la instancia. Después explorá la orden de compra, el documento que se vuelve compromiso con el proveedor.'],
+r:()=>`<div class="ctrls"><label>${t(['Valor da compra','Valor de la compra'])} <input type="range" id="av" min="1000" max="80000" step="500"> <b id="avv"></b></label></div>
+<div class="ladder" id="lad"></div>
+<div class="box"><h3>${t(['Depois do pedido','Después de la orden'])}</h3><ol class="flow">${[['Pedido enviado','Orden enviada'],['Aceite do fornecedor','Aceptación del proveedor'],['Entrega e conferência','Entrega y control'],['Nota fiscal','Factura'],['Pagamento','Pago']].map(x=>`<li>${t(x)}</li>`).join('')}</ol></div>
+<div id="pcx"></div><p class="sample">${t(U.sample)}</p>`,
+b:r=>{const av=r.querySelector('#av'),T=totals();av.value=Math.round(T.A/500)*500;
+const R=[[['Até R$ 10 mil','Hasta R$ 10 mil'],['Coordenador da área','Coordinador del área'],10000],[['De R$ 10 mil a R$ 30 mil','De R$ 10 mil a R$ 30 mil'],['Gerente','Gerente'],30000],[['Acima de R$ 30 mil','Más de R$ 30 mil'],['Diretoria','Dirección'],1e12]];
+const draw=()=>{const v=+av.value;r.querySelector('#avv').textContent=brl(v);const k=R.findIndex(x=>v<=x[2]);r.querySelector('#lad').innerHTML=R.map((x,i)=>`<div class="rung${i===k?' on':''}"><span>${t(x[0])}</span><span>${t(x[1])}${i===k?' ✓':''}</span></div>`).join('');};
+av.oninput=draw;draw();
+const items=PC.map(x=>x.slice());items[4][1]=`50 × ${brl(890*(1-neg.disc/100))} = ${brl(T.A)}`+(neg.disc?` (−${neg.disc}%)`:'');
+const c=r.querySelector('#pcx');c.innerHTML=`<h3 style="font-size:17px;margin:14px 0 8px">${t(['Pedido de compra','Orden de compra'])}</h3>`+anat(items,t(['Pedido de compra','Orden de compra']),'PC-2026-1107');bindAnat(c,items);}}];
+
+/* ---------- palco ---------- */
+const g=document.getElementById('chars'),R=[];
+function el(tg,a,p){const e=document.createElementNS(NS,tg);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+C.forEach((c,ci)=>{const root=el('g',{class:'ch',transform:`translate(${c.x},246) scale(1.9)`,tabindex:0,role:'button'},g);
+el('ellipse',{cx:0,cy:1,rx:16,ry:3,fill:'#000',opacity:.12},root);
+el('rect',{x:-30,y:-82,width:60,height:92,fill:'transparent'},root);
+el('line',{x1:-6,y1:0,x2:-6,y2:-22,stroke:'#444441','stroke-width':4,'stroke-linecap':'round'},root);
+el('line',{x1:6,y1:0,x2:6,y2:-22,stroke:'#444441','stroke-width':4,'stroke-linecap':'round'},root);
+const body=el('g',{},root);
+const al=el('g',{transform:'translate(-12,-46)'},body);const alr=el('g',{},al);el('line',{x1:0,y1:0,x2:-6,y2:18,stroke:c.shirt,'stroke-width':5,'stroke-linecap':'round'},alr);
+el('rect',{x:-13,y:-52,width:26,height:32,rx:8,fill:c.shirt},body);
+if(c.acc==='tie')el('path',{d:'M0 -51 L-3 -44 L0 -30 L3 -44 Z',fill:'#E24B4A'},body);
+el('circle',{cx:0,cy:-63,r:11,fill:'#F0C9A8'},body);
+el('circle',{cx:-4,cy:-64,r:1.4,fill:'#2C2C2A'},body);el('circle',{cx:4,cy:-64,r:1.4,fill:'#2C2C2A'},body);
+el('path',{d:'M-4 -59 Q0 -56 4 -59',fill:'none',stroke:'#2C2C2A','stroke-width':1.2,'stroke-linecap':'round'},body);
+if(c.acc==='hat'){el('path',{d:'M-12 -66 A12 12 0 0 1 12 -66 Z',fill:'#EF9F27'},body);el('rect',{x:-14,y:-67,width:28,height:3,rx:1.5,fill:'#BA7517'},body);}
+else el('path',{d:'M-11 -66 Q0 -80 11 -66 Q4 -71 -11 -66 Z',fill:'#444441'},body);
+if(c.acc==='clip'){el('rect',{x:-26,y:-36,width:11,height:14,rx:1.5,fill:'#BA7517'},body);el('rect',{x:-24.5,y:-34,width:8,height:10,fill:'#FFFFFF'},body);}
+if(c.acc==='box'){el('rect',{x:-28,y:-34,width:15,height:13,rx:1.5,fill:'#C8A26B',stroke:'#854F0B','stroke-width':.6},body);el('line',{x1:-20.5,y1:-34,x2:-20.5,y2:-21,stroke:'#854F0B','stroke-width':.6},body);}
+const ar=el('g',{transform:'translate(12,-46)'},body);const arr=el('g',{},ar);el('line',{x1:0,y1:0,x2:6,y2:18,stroke:c.shirt,'stroke-width':5,'stroke-linecap':'round'},arr);
+const lb=el('text',{x:0,y:16,'text-anchor':'middle',style:"font:500 10px 'Libre Franklin',sans-serif;fill:var(--ink)"},root);
+const act=()=>{const own=S.map((s,i)=>s[2]===ci?i:-1).filter(i=>i>=0);openM(own.includes(cur)?cur:own[0]);};
+root.addEventListener('click',act);root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
+R.push({root,body,arr,alr,lb});});
+
+const box=document.getElementById('steps');
+const doc=document.getElementById('doc'),bub=document.getElementById('bub'),bx=document.getElementById('bx'),br=document.getElementById('br'),bt=document.getElementById('bt');
+const dlg=document.getElementById('dlg');
+let cur=0,play=true,tm,born=0,bt2,mi=-1;
+function build(){document.documentElement.lang=L==='pt'?'pt-BR':'es-PY';
+document.getElementById('h1').textContent=t(U.h1);document.getElementById('lead').textContent=t(U.lead);document.getElementById('by').textContent=t(U.by);document.getElementById('hint').textContent=t(U.hint);
+document.getElementById('rs').textContent=t(U.restart);document.getElementById('pp').textContent=play?t(U.pause):t(U.play);document.getElementById('ov').textContent=t(U.openCur);
+document.getElementById('dx').setAttribute('aria-label',t(U.close));
+document.title=t(U.h1).split(',')[0];
+document.getElementById('lpt').setAttribute('aria-pressed',L==='pt');document.getElementById('les').setAttribute('aria-pressed',L==='es');
+R.forEach((r,i)=>{r.lb.textContent=t(U.names)[i];r.root.setAttribute('aria-label',t(U.names)[i]);});
+box.innerHTML='';S.forEach((s,i)=>{const c=C[s[2]];const d=document.createElement('div');d.className='step';d.id='st'+i;
+d.innerHTML=`<button class="sel"><b></b><span></span></button><div class="row"><span class="pill" style="background:${c.bg};color:${c.fg}"></span><button class="open"></button></div>`;
+d.querySelector('b').textContent=(i+1)+'. '+t(s[0]);d.querySelector('span').textContent=t(s[1]);d.querySelector('.pill').textContent=t(U.names)[s[2]];d.querySelector('.open').textContent=t(U.view)+' →';
+d.querySelector('.sel').onclick=()=>{go(i);loop();};d.querySelector('.open').onclick=()=>openM(i);box.appendChild(d);});
+go(cur);if(dlg.open)openM(mi);}
+function go(i){cur=i;const a=S[i][2],c=C[a];born=performance.now();
+box.querySelectorAll('.step').forEach((e,j)=>{e.classList.toggle('on',j===i);});
+R.forEach((r,j)=>{r.root.style.opacity=j===a?1:.38;});
+doc.style.transform=`translate(${c.x+44}px,180px)`;
+bub.style.opacity=0;clearTimeout(bt2);
+bt2=setTimeout(()=>{bx.textContent=t(S[i][3]);const w=bx.getComputedTextLength()+32;const x=Math.min(Math.max(c.x-w/2,8),752-w);br.setAttribute('x',x);br.setAttribute('width',w);bx.setAttribute('x',x+16);bt.setAttribute('d',`M${c.x-9} 57 L${c.x} 72 L${c.x+9} 57`);bub.style.opacity=1;},350);
+document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';
+document.getElementById('cnt').textContent=`${t(U.step)} ${i+1} ${t(U.of)} ${S.length}`;}
+function openM(i){mi=i;go(i);clearInterval(tm);const s=S[i],c=C[s[2]],m=M[i];
+document.getElementById('dt').innerHTML=`<small>${t(U.step)} ${i+1} ${t(U.of)} 6 · <span class="pill" style="background:${c.bg};color:${c.fg}">${t(U.names)[s[2]]}</span></small>${t(s[0])}`;
+const b=document.getElementById('dbody');b.innerHTML=`<p class="intro">${t(m.intro)}</p>`+m.r();m.b(b);
+const pv=document.getElementById('dprev'),nx=document.getElementById('dnext');pv.textContent=t(U.prev);pv.style.visibility=i?'visible':'hidden';nx.textContent=i<5?t(U.next):t(U.fin);
+if(!dlg.open){try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}}dlg.scrollTop=0;}
+function closeM(){try{dlg.close();}catch(e){dlg.removeAttribute('open');}}
+dlg.addEventListener('close',()=>{mi=-1;loop();});
+document.getElementById('dx').onclick=closeM;
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeM();});
+document.getElementById('dprev').onclick=()=>{if(mi>0)openM(mi-1);};
+document.getElementById('dnext').onclick=()=>{if(mi<5)openM(mi+1);else closeM();};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function anim(now){const a=S[cur][2],s=(now-born)/1000;
+R.forEach((r,j)=>{if(j===a&&!still){r.body.setAttribute('transform',`translate(0,${-Math.abs(Math.sin(s*5))*4})`);r.arr.setAttribute('transform',`rotate(${-140+Math.sin(s*9)*22})`);r.alr.setAttribute('transform',`rotate(${Math.sin(s*5)*8})`);}else{r.body.removeAttribute('transform');r.arr.removeAttribute('transform');r.alr.removeAttribute('transform');}});
+requestAnimationFrame(anim);}
+function loop(){clearInterval(tm);if(play&&mi<0)tm=setInterval(()=>go((cur+1)%6),3400);}
+document.getElementById('pp').onclick=()=>{play=!play;document.getElementById('pp').textContent=play?t(U.pause):t(U.play);loop();};
+document.getElementById('rs').onclick=()=>{go(0);loop();};
+document.getElementById('ov').onclick=()=>openM(cur);
+document.getElementById('lpt').onclick=()=>{L='pt';build();};
+document.getElementById('les').onclick=()=>{L='es';build();};
+window.addEventListener('hashchange',()=>{L=location.hash==='#es'?'es':'pt';build();});
+build();loop();requestAnimationFrame(anim);
+}
+</script>
+</body>
+</html>
