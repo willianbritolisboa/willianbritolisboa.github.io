@@ -26,7 +26,7 @@
    COLOUR river blue #0d4a5e dominant, terra roxa #c24a2c accent, mist white #eef6f7 ground; night #08222c
    TYPE Barlow Condensed 800 for names and figures (border signage) + Barlow for text
    LAYOUT name across the top, scene full width beneath, figures in a strip; career as sticky year panel beside stations, stacked on phones */
-:root{color-scheme:light dark;--bg:light-dark(#eef6f7,#08222c);--ink:light-dark(#0b1f27,#e6f1f3);--soft:light-dark(#3c5a66,#a9c4cc);--river:light-dark(#0d4a5e,#0f5269);--river2:light-dark(#1d7389,#2b8aa2);--earth:light-dark(#c24a2c,#e0694a);--card:light-dark(#ffffff,#0d2d39);--line:light-dark(#cfe0e4,#1f4552);--sky1:light-dark(#f7d9b8,#0b2a38);--sky2:light-dark(#dcecef,#123848);--land:light-dark(#b8553a,#6e3324);--land2:light-dark(#d98a63,#8a4630);--forest:light-dark(#4f7a55,#2c4a33);--water:light-dark(#2d8aa3,#1c6d84);--water2:light-dark(#62b3c6,#2d8aa3)}
+:root{color-scheme:light dark;--bg:light-dark(#eef6f7,#08222c);--ink:light-dark(#0b1f27,#e6f1f3);--soft:light-dark(#3c5a66,#a9c4cc);--river:light-dark(#0d4a5e,#0f5269);--river2:light-dark(#1d7389,#2b8aa2);--earth:light-dark(#b8432a,#e8775a);--earthbg:light-dark(#b8432a,#a8432a);--card:light-dark(#ffffff,#0d2d39);--line:light-dark(#cfe0e4,#1f4552);--sky1:light-dark(#f7d9b8,#0b2a38);--sky2:light-dark(#dcecef,#123848);--land:light-dark(#b8553a,#6e3324);--land2:light-dark(#d98a63,#8a4630);--forest:light-dark(#4f7a55,#2c4a33);--water:light-dark(#2d8aa3,#1c6d84);--water2:light-dark(#62b3c6,#2d8aa3)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -61,18 +61,18 @@ p{margin:0 0 12px}
 .stage.playing #game{display:block}
 .stage.playing .scene,.stage.playing .hint{visibility:hidden}
 .hint{position:absolute;left:16px;bottom:16px;right:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.playbtn{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--earth);color:#fff;font:700 18px "Barlow Condensed",Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0005}
+.playbtn{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--earthbg);color:#fff;font:700 18px "Barlow Condensed",Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0005}
 .playbtn:hover,.playbtn:focus-visible{background:#a83c22;outline:3px solid #fff;outline-offset:2px}
 .hinttx{background:#0b1f27cc;color:#fff;border-radius:8px;padding:6px 10px;font-size:14.5px}
 .gbtns{position:absolute;bottom:12px;left:12px;right:12px;display:none;gap:8px;flex-wrap:wrap;justify-content:center}
 .stage.playing .gbtns{display:flex}
 .gbtns button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#0d4a5e;font:600 15px Barlow,sans-serif;cursor:pointer}
 .gbtns button:focus-visible{outline:3px solid var(--earth)}
-.gbtns #again{background:var(--earth);color:#fff}
-.gbtns .talk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:#25a35a;color:#fff;font:600 15px Barlow,sans-serif;text-decoration:none}
+.gbtns #again{background:var(--earthbg);color:#fff}
+.gbtns .talk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:#1b7d44;color:#fff;font:600 15px Barlow,sans-serif;text-decoration:none}
 .gbtns .talk[hidden]{display:none}
 .scene text{font:600 15px Barlow,sans-serif;paint-order:stroke;stroke:#0b1f27;stroke-width:4px;fill:#fff}
-.figs{background:var(--earth);color:#fff}
+.figs{background:var(--earthbg);color:#fff}
 .figs .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:18px 28px}
 .fig b{display:block;font:800 clamp(40px,5vw,58px)/1 "Barlow Condensed",sans-serif}
 .fig span{display:block;font-weight:500;line-height:1.3;margin-top:6px}
@@ -86,7 +86,7 @@ p{margin:0 0 12px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
 .trio .box p{margin:8px 0 0}
 .cases{background:color-mix(in srgb,var(--river2) 10%,var(--bg))}
-.save{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:28px;padding:18px 22px;border-radius:14px;background:var(--earth);color:#fff}
+.save{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:28px;padding:18px 22px;border-radius:14px;background:var(--earthbg);color:#fff}
 .save b{font:800 clamp(44px,6vw,72px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .save>span{font-size:19px;font-weight:500;max-width:46ch}
 .case{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
@@ -99,7 +99,7 @@ p{margin:0 0 12px}
 .panel{position:sticky;top:84px;align-self:start;background:var(--river);color:#fff;border-radius:16px;padding:24px;overflow:hidden}
 .panel .yr{font:800 clamp(64px,8vw,96px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .panel .pl{font-weight:600;font-size:19px;margin-top:8px}
-.panel .sc{display:inline-block;margin-top:10px;background:var(--earth);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.panel .sc{display:inline-block;margin-top:10px;background:var(--earthbg);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
 .route{position:relative;margin-top:22px;height:8px;background:#ffffff33;border-radius:4px}
 .route i{position:absolute;inset:0 auto 0 0;width:20%;background:#fff;border-radius:4px;transition:width .5s ease}
 .stops{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#cfe6ec;font-variant-numeric:tabular-nums}
@@ -124,12 +124,12 @@ p{margin:0 0 12px}
 .books .bgrid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;padding-bottom:14px;border-bottom:6px solid var(--earth)}
-.shelf a{display:block;border-radius:3px;overflow:hidden;box-shadow:0 6px 0 #00000033;transition:transform .2s}
+.shelf a{display:block;border-radius:3px;transition:transform .2s}
 .shelf a:hover,.shelf a:focus-visible{transform:translateY(-6px);outline:3px solid #fff;outline-offset:2px}
-.shelf img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#ffffff22}
+.shelf img{display:block;width:100%;aspect-ratio:2/3;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 0 #00000033)}
 .books a{color:#fff;font-weight:600}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:28px}
-.contact{background:var(--earth);color:#fff}
+.contact{background:var(--earthbg);color:#fff}
 .cgrid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .btns{display:grid;gap:12px}
 .btn{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:12px 18px;border-radius:12px;background:#fff;color:#7a2a17;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
@@ -143,13 +143,13 @@ p{margin:0 0 12px}
 .post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column}
 .post .pd{color:var(--earth);font-weight:600;font-size:14.5px}
 .post .pt{white-space:pre-line;margin:8px 0 14px;flex:1;overflow-wrap:anywhere}
-.post a{font-weight:600;color:var(--river2)}
+.post a{font-weight:600;color:light-dark(#1d7389,#6cbdd1)}
 .upd{margin:18px 0 0;color:var(--soft);font-size:14.5px}
 footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:center}
-.res{background:var(--card);border-block:1px solid var(--line)}.rlead{color:var(--soft);max-width:62ch;margin:8px 0 0}.rgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;margin-top:24px}.rbig{background:var(--river);color:#fff;border-radius:16px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:8px}.rbig b{font:800 clamp(52px,7vw,84px)/1 "Barlow Condensed",sans-serif}.rbig span{font-weight:500;font-size:18px;line-height:1.35}.rbig em{font-style:normal;align-self:flex-start;background:var(--earth);border-radius:999px;padding:4px 14px;font-weight:600;margin-top:6px}.res .box h3{font-size:22px}.res .box h3:not(:first-child){margin-top:20px}.chips{display:flex;flex-wrap:wrap;gap:8px}.steps{margin:0;padding-left:22px}.steps li{margin:4px 0}.rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:18px}.rstat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rstat b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--earth)}.rstat span{display:block;color:var(--soft);font-size:14.5px;line-height:1.35;margin-top:4px}.rtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:12px}.rtop article{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--earth);border-radius:12px;padding:14px 16px}.rtop .cat{font-size:13.5px;font-weight:600;color:var(--soft)}.rtop h4{margin:2px 0 6px;font:700 19px/1.2 "Barlow Condensed",sans-serif}.rtop .v{font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--earth)}
+.res{background:var(--card);border-block:1px solid var(--line)}.rlead{color:var(--soft);max-width:62ch;margin:8px 0 0}.rgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;margin-top:24px}.rbig{background:var(--river);color:#fff;border-radius:16px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:8px}.rbig b{font:800 clamp(52px,7vw,84px)/1 "Barlow Condensed",sans-serif}.rbig span{font-weight:500;font-size:18px;line-height:1.35}.rbig em{font-style:normal;align-self:flex-start;background:var(--earthbg);border-radius:999px;padding:4px 14px;font-weight:600;margin-top:6px}.res .box h3{font-size:22px}.res .box h3:not(:first-child){margin-top:20px}.chips{display:flex;flex-wrap:wrap;gap:8px}.steps{margin:0;padding-left:22px}.steps li{margin:4px 0}.rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:18px}.rstat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rstat b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--earth)}.rstat span{display:block;color:var(--soft);font-size:14.5px;line-height:1.35;margin-top:4px}.rtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:12px}.rtop article{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--earth);border-radius:12px;padding:14px 16px}.rtop .cat{font-size:13.5px;font-weight:600;color:var(--soft)}.rtop h4{margin:2px 0 6px;font:700 19px/1.2 "Barlow Condensed",sans-serif}.rtop .v{font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--earth)}
 @media(max-width:820px){.rgrid{grid-template-columns:minmax(0,1fr)}}
-.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.hb{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;font:700 17px Barlow,sans-serif;text-decoration:none}.cvb{background:#fff;color:#0d4a5e}.wab{background:#25a35a;color:#fff}.hb:hover,.hb:focus-visible{outline:3px solid #ffd9cc;outline-offset:2px}
-.avt{font-size:24px;margin-top:22px}.avail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}.avail div{background:#ffffff1f;border:1px solid #ffffff40;border-radius:12px;padding:10px 14px}.avail dt{font-weight:700;font-size:14px;color:#ffd9cc;text-transform:uppercase;letter-spacing:.04em}.avail dd{margin:2px 0 0;line-height:1.35}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.hb{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;font:700 17px Barlow,sans-serif;text-decoration:none}.cvb{background:#fff;color:#0d4a5e}.wab{background:#1b7d44;color:#fff}.hb:hover,.hb:focus-visible{outline:3px solid #ffd9cc;outline-offset:2px}
+.avt{font-size:24px;margin-top:22px}.avail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}.avail div{background:#00000029;border:1px solid #ffffff40;border-radius:12px;padding:10px 14px}.avail dt{font-weight:700;font-size:14px;color:#ffd9cc;text-transform:uppercase;letter-spacing:.04em}.avail dd{margin:2px 0 0;line-height:1.35}
 .post .pt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;line-clamp:9;overflow:hidden}
 .sndbtn{min-width:44px}
 .stage[data-tod=day]{color-scheme:light}.stage[data-tod=night]{color-scheme:dark}
@@ -180,11 +180,13 @@ footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
       <a href="#casos"><span lang="pt">Casos</span><span lang="es">Casos</span></a>
       <a href="#formacao"><span lang="pt">Formação</span><span lang="es">Formación</span></a>
       <a href="#livros"><span lang="pt">Livros</span><span lang="es">Libros</span></a>
+      <a href="bio/"><span lang="pt">Biografia</span><span lang="es">Biografía</span></a>
       <a href="#contato"><span lang="pt">Contato</span><span lang="es">Contacto</span></a>
     </div>
-    <button class="lang" id="langBtn" type="button" aria-label="Español / Português">ES</button>
+    <button class="lang" id="langBtn" type="button" title="Español / Português">ES</button>
   </div>
 </nav>
+<main>
 
 <header class="band hero" id="topo">
   <div class="wrap top">
@@ -406,6 +408,7 @@ footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
 <section class="band" id="formacao" aria-labelledby="t-form">
   <div class="wrap">
     <h2 id="t-form"><span lang="pt">Formação</span><span lang="es">Formación</span></h2>
+    <p style="margin:10px 0 0"><a href="https://busca-cv-lattes.cnpq.br/curriculo/4057820960328503" rel="noopener"><span lang="pt">Currículo Lattes</span><span lang="es">Currículum Lattes</span></a> · <a href="bio/"><span lang="pt">Biografia, obras e pesquisas</span><span lang="es">Biografía, obras e investigaciones</span></a></p>
     <div class="edu">
       <div class="box"><span class="tag"><span lang="pt">Em andamento</span><span lang="es">En curso</span></span><h3 style="margin-top:8px"><span lang="pt">MBA em Supply Chain Management e Logística</span><span lang="es">MBA en Supply Chain Management y Logística</span></h3><div class="i">Instituto Europeo de Posgrado (IEP)</div><div class="d"><span lang="pt">jul. 2026 – dez. 2027</span><span lang="es">jul. 2026 – dic. 2027</span></div></div>
       <div class="box"><span class="tag"><span lang="pt">Concluído</span><span lang="es">Concluido</span></span><h3 style="margin-top:8px"><span lang="pt">Bacharelado em Relações Internacionais e Integração</span><span lang="es">Licenciatura en Relaciones Internacionales e Integración</span></h3><div class="i">UNILA · Foz do Iguaçu</div><div class="d"><span lang="pt">mar. 2019 – ago. 2026</span><span lang="es">mar. 2019 – ago. 2026</span></div><p style="margin:10px 0 0;color:var(--soft)"><span lang="pt">Economia e comércio internacional, política externa e integração regional, com foco na América Latina.</span><span lang="es">Economía y comercio internacional, política exterior e integración regional, con foco en América Latina.</span></p></div>
@@ -506,6 +509,7 @@ En pocos clics descubrís quién compra qué, a quién, por cuánto y cuánto cu
     </div>
   </div>
 </section>
+</main>
 <footer>© 2026 Willian Aparecido de Brito Lisboa · Foz do Iguaçu · Ciudad del Este</footer>
 
 <script>
