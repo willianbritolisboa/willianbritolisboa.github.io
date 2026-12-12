@@ -159,7 +159,14 @@ def brain_simple(text, lang):
     return {'reply': ('¡Uy! Mi cerebro está durmiendo un poquito. ¿Probamos de nuevo en un ratito?' if es else 'Ops! Meu cérebro está cochilando agora. Tenta de novo daqui a pouquinho?'),
             'lang': 'es' if es else 'pt', 'mood': 'sleepy', 'correction': None, 'action': None}
 
+def remember_ctx(ctx):
+    try:
+        if isinstance(ctx, dict) and ctx.get('era_n') and int(ctx['era_n']) != CFG.get('era_n'):
+            CFG['era_n'] = int(ctx['era_n']); CFG_PATH.write_text(json.dumps(CFG, indent=2, ensure_ascii=False), encoding='utf-8')
+    except Exception: pass
+
 def think(text, lang=None, ctx=None):
+    remember_ctx(ctx)
     prompt = build_prompt(text, lang, ctx)
     for name, fn in (('claude', brain_claude), ('ollama', brain_ollama), ('gemini', brain_gemini)):
         try:
@@ -191,8 +198,26 @@ def whisper():
                 _WHISPER = WhisperModel(CFG['whisper_model'], device='cpu', compute_type='int8')
         return _WHISPER
 
+def load_audio(path):
+    """Abre m4a/webm/wav e devolve áudio mono 16 kHz (float32), sem depender da versão do PyAV."""
+    import av, numpy as np
+    out = []
+    with av.open(path) as c:
+        st = c.streams.audio[0]
+        rs = av.AudioResampler(format='s16', layout='mono', rate=16000)
+        def put(fr):
+            if fr is None: return
+            for f2 in (fr if isinstance(fr, list) else [fr]): out.append(f2.to_ndarray().reshape(-1))
+        for fr in c.decode(st): put(rs.resample(fr))
+        try: put(rs.resample(None))
+        except Exception: pass
+    if not out: return np.zeros(0, dtype=np.float32)
+    return (np.concatenate(out).astype(np.float32) / 32768.0)
+
 def transcribe(path):
     m = whisper()
+    path = load_audio(path)
+    if len(path) < 16000 * 0.3: return '', 'pt'
     segs, info = m.transcribe(path, beam_size=1, vad_filter=True)
     segs = list(segs)
     probs = dict(getattr(info, 'all_language_probs', None) or [])
@@ -238,6 +263,9 @@ async def talk(req: Request, audio: UploadFile = File(...), wake: str = Form('0'
         f.write(await audio.read()); p = f.name
     try:
         text, lang = transcribe(p)
+    except Exception as e:
+        traceback.print_exc(); log('erro ao ouvir:', repr(e)[:200])
+        return {'error': 'audio', 'detail': repr(e)[:200], 'reply': 'Ops, não consegui entender o áudio. Tenta de novo?', 'lang': 'pt', 'mood': 'sleepy', 'correction': None, 'action': None, 'heard': ''}
     finally:
         try: os.unlink(p)
         except Exception: pass
@@ -294,6 +322,69 @@ def desktop_shortcut():
                 break
     except Exception:
         traceback.print_exc()
+
+PET_DIR = DATA / 'pet'
+GH = 'https://raw.githubusercontent.com/willianbritolisboa/willianbritolisboa.github.io/main/tau/pc/'
+PET_FILES = ['tau_pet.py'] + ['sprites/%s.png' % n for n in ['tau_happy', 'tau_sleep', 'tau_angry', 'tau_umbrella'] + ['fam%d' % i for i in range(1, 9)]]
+
+def venv_python(gui=False):
+    d = Path(sys.executable).parent
+    for n in (['pythonw.exe'] if gui else []) + ['python.exe', 'python3', 'python']:
+        if (d / n).exists(): return str(d / n)
+    return sys.executable
+
+def pet_sync():
+    changed = False
+    for f in PET_FILES:
+        try:
+            r = requests.get(GH + f, timeout=20)
+            if not r.ok: continue
+            dst = PET_DIR / f; dst.parent.mkdir(parents=True, exist_ok=True)
+            if not dst.exists() or dst.read_bytes() != r.content: dst.write_bytes(r.content); changed = True
+        except Exception as e:
+            log('amiguinho: download falhou', f, e)
+    return changed
+
+def pet_deps():
+    try:
+        import sounddevice  # noqa
+        return True
+    except Exception:
+        pass
+    log('amiguinho: instalando sounddevice...')
+    r = subprocess.run([venv_python(), '-m', 'pip', 'install', '-q', 'sounddevice'], capture_output=True, text=True, timeout=600, creationflags=NOWIN)
+    log('amiguinho: pip', r.returncode, (r.stderr or '')[-200:])
+    return r.returncode == 0
+
+PET_PROC = None
+def pet_start(restart=False):
+    global PET_PROC
+    if not CFG.get('pet', True) or os.name != 'nt': return
+    if PET_PROC and PET_PROC.poll() is None:
+        if not restart: return
+        try: PET_PROC.terminate()
+        except Exception: pass
+        time.sleep(1)
+    script = PET_DIR / 'tau_pet.py'
+    if script.exists():
+        PET_PROC = subprocess.Popen([venv_python(gui=True), str(script)], cwd=str(PET_DIR), creationflags=NOWIN); log('amiguinho: aberto')
+
+def pet_loop():
+    time.sleep(5); pet_deps()
+    while True:
+        try:
+            ch = pet_sync(); pet_start(restart=ch)
+        except Exception:
+            traceback.print_exc()
+        time.sleep(15 * 60)
+
+@app.post('/pet/close')
+def pet_close(req: Request):
+    check(req); CFG['pet'] = False; CFG_PATH.write_text(json.dumps(CFG, indent=2, ensure_ascii=False), encoding='utf-8'); return {'ok': True}
+
+@app.post('/pet/open')
+def pet_open(req: Request):
+    check(req); CFG['pet'] = True; CFG_PATH.write_text(json.dumps(CFG, indent=2, ensure_ascii=False), encoding='utf-8'); pet_start(); return {'ok': True}
 
 def write_status():
     try:
@@ -367,4 +458,12 @@ if __name__ == '__main__':
     desktop_shortcut()
     threading.Thread(target=tailscale_loop, daemon=True).start()
     threading.Thread(target=update_loop, daemon=True).start()
+    threading.Thread(target=pet_loop, daemon=True).start()
+    import socket
+    for _ in range(60):
+        try:
+            with socket.socket() as so: so.bind(('127.0.0.1', int(CFG['port'])))
+            break
+        except OSError:
+            time.sleep(1)
     uvicorn.run(app, host='127.0.0.1', port=int(CFG['port']), log_level='warning')

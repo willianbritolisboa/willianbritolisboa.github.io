@@ -1,6 +1,6 @@
 // ===== Tau · app do painel (iPad) =====
 const $ = s => document.querySelector(s);
-const VERSION = 'v1.0';
+const VERSION = 'v1.1';
 // ---------------------------------------------------------------- estado salvo
 const DEF = { srv: '', key: '', name: 'Willian', lang: 'pt', voice: true, wake: false, idle: 60, city: 1, speakReminders: false,
   tasks: [{ t: 'Estudar espanhol 15 min', d: false }, { t: 'Beber água', d: false }], notes: '', cityStart: 0, lastEra: 0, bonus: 0, pomoDone: 0, pomoDay: '', fxHist: {}, alarm: { time: '06:30', on: false }, preview: 0 };
@@ -137,7 +137,7 @@ function spontaneous() {
 let BRAIN = { ok: false, claude: false };
 async function health() { if (!ST.srv || !ST.key) { BRAIN.ok = false; renderBrain(); return; } try { const r = await fetch(ST.srv + '/health', { headers: { 'x-tau-key': ST.key } }); const j = await r.json(); BRAIN = { ok: !!j.ok, claude: j.claude, ollama: j.ollama }; } catch (e) { BRAIN = { ok: false }; } renderBrain(); }
 function renderBrain() { const d = $('#brainDot'); if (!d) return; d.className = 'dot' + (BRAIN.ok ? (BRAIN.claude ? ' on' : ' mid') : ''); }
-function ctx() { const d = new Date(), c = WX ? WX[ST.city].current : null; return { hora: pad(d.getHours()) + ':' + pad(d.getMinutes()), data: d.toDateString(), cidade: CITIES[ST.city].full, clima: c ? `${Math.round(c.temperature_2m)}° ${WMO(c.weather_code)[1]}` : null, dolar_real: FX ? FX.BRL.toFixed(2) : null, dolar_guarani: FX ? Math.round(FX.PYG) : null, era: SNOW ? SNOW.name : null, tarefas_pendentes: ST.tasks.filter(t => !t.d).map(t => t.t).slice(0, 8), idioma_preferido: ST.lang }; }
+function ctx() { const d = new Date(), c = WX ? WX[ST.city].current : null; return { hora: pad(d.getHours()) + ':' + pad(d.getMinutes()), data: d.toDateString(), cidade: CITIES[ST.city].full, clima: c ? `${Math.round(c.temperature_2m)}° ${WMO(c.weather_code)[1]}` : null, dolar_real: FX ? FX.BRL.toFixed(2) : null, dolar_guarani: FX ? Math.round(FX.PYG) : null, era: SNOW ? SNOW.name : null, era_n: curEra(), tarefas_pendentes: ST.tasks.filter(t => !t.d).map(t => t.t).slice(0, 8), idioma_preferido: ST.lang }; }
 function localBrain(text) {
   const t = text.toLowerCase(), es = /\b(qué|que hora|cuánto|clima|hola|tiempo|gracias|por favor|dólar|temporizador)\b/.test(t) && !/\b(você|voce|obrigad)\b/.test(t), L = es ? 'es' : ST.lang;
   const tt = (p, s) => L === 'es' ? s : p; let m;
@@ -180,7 +180,7 @@ function stopRec() { return new Promise(res => { if (!MIC.rec || MIC.rec.state =
 async function sendAudio(blob, wake) {
   if (!BRAIN.ok) { toast(T('🧠 O cérebro do PC não está conectado', '🧠 El cerebro de la PC no está conectado')); return null; }
   const fd = new FormData(); fd.append('audio', blob, blob.type.includes('webm') ? 'a.webm' : 'a.m4a'); fd.append('wake', wake ? '1' : '0'); fd.append('ctx', JSON.stringify(ctx()));
-  const r = await fetch(ST.srv + '/talk', { method: 'POST', headers: { 'x-tau-key': ST.key }, body: fd }); return r.json();
+  const r = await fetch(ST.srv + '/talk', { method: 'POST', headers: { 'x-tau-key': ST.key }, body: fd }); let d = null; try { d = await r.json(); } catch (e) { } if (!r.ok || !d) throw new Error('HTTP ' + r.status); if (d.error) console.warn('Tau:', d.error, d.detail); return d;
 }
 async function pushToTalk() {
   ac(); unlockTTS(); if (MIC.busy) return; if (MIC.mode === 'ptt') { MIC.mode = 'stopping'; return; }
@@ -191,7 +191,7 @@ async function pushToTalk() {
   await new Promise(res => { const iv = setInterval(() => { const lv = level(); if (lv > 0.025) { spoke = true; MIC.lastVoice = Date.now(); } const silent = Date.now() - MIC.lastVoice; if (MIC.mode === 'stopping' || (spoke && silent > 1300) || Date.now() - t0 > 15000 || (!spoke && Date.now() - t0 > 6000)) { clearInterval(iv); res(); } }, 80); });
   const blob = await stopRec(); MIC.mode = 'idle'; $('#mic').className = 'round busy'; MIC.busy = true;
   try { if (blob && spoke) { bubble('Tau', T('Hmm, deixa eu pensar…', 'Mmm, dejame pensar…'), 'curious'); const d = await sendAudio(blob, false); if (d && !d.ignored) await handleReply(d, d.heard); else bubble('Tau', T('Não ouvi nada… tenta de novo?', 'No escuché nada… ¿probás de nuevo?'), 'curious'); } else bubble('Tau', T('Não ouvi nada… tenta de novo?', 'No escuché nada… ¿probás de nuevo?'), 'curious'); }
-  catch (e) { bubble('Tau', T('Ops, não consegui falar com o cérebro do PC.', 'Uy, no pude hablar con el cerebro de la PC.'), 'sleep'); }
+  catch (e) { bubble('Tau', T('Ops, não consegui falar com o cérebro do PC.', 'Uy, no pude hablar con el cerebro de la PC.') + ' (' + (e && e.message ? e.message : 'rede') + ')', 'sleep'); }
   MIC.busy = false; $('#mic').className = 'round';
 }
 async function wakeStart() {
