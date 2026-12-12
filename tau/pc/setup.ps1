@@ -50,4 +50,5 @@ Write-Host 'PRONTO! Agora faca, nesta ordem:' -ForegroundColor Green
 Write-Host '  1) claude auth login            (entre com sua conta Claude Pro no navegador)' -ForegroundColor Green
 Write-Host '  2) Abra o Tailscale (icone perto do relogio) e clique em Log in' -ForegroundColor Green
 Write-Host '  3) tailscale serve --bg 8765    (se aparecer um link para ativar HTTPS, abra e ative)' -ForegroundColor Green
-Write-Host '  4) start http://127.0.0.1:8765/pair   (mostra o QR code para o iPad)' -ForegroundColor Green
+Write-Host '  4) A pagina de pareamento vai abrir sozinha (http://127.0.0.1:8765/pair)' -ForegroundColor Green
+Start-Process 'http://127.0.0.1:8765/pair'

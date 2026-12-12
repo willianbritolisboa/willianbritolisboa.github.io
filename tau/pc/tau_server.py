@@ -6,7 +6,7 @@ Servidor do Tau (roda no PC do Willian).
 - /talk  (áudio)     : voz -> Whisper (pt/es) -> resposta do Tau
 Cérebros, em ordem: Claude (claude -p, plano Pro) -> Ollama (local) -> Gemini (opcional) -> respostas simples.
 """
-import json, os, re, shutil, subprocess, tempfile, threading, time, secrets, glob
+import json, os, re, shutil, subprocess, sys, tempfile, threading, time, secrets, glob
 from pathlib import Path
 import requests
 from fastapi import FastAPI, Request, UploadFile, File, Form, HTTPException
@@ -250,14 +250,62 @@ async def talk(req: Request, audio: UploadFile = File(...), wake: str = Form('0'
     d = think(text, lang, c); d['heard'] = text
     return d
 
-def tailscale_url():
-    exe = shutil.which('tailscale') or r'C:\Program Files\Tailscale\tailscale.exe'
+NOWIN = 0x08000000 if os.name == 'nt' else 0
+TS = {'state': '?', 'dns': '', 'serve': False, 'https_url': '', 'login_url': '', 'msg': ''}
+
+def ts_exe():
+    return shutil.which('tailscale') or r'C:\Program Files\Tailscale\tailscale.exe'
+
+def ts_status():
     try:
-        r = subprocess.run([exe, 'status', '--json'], capture_output=True, text=True, timeout=8, creationflags=(0x08000000 if os.name == 'nt' else 0))
-        dns = json.loads(r.stdout).get('Self', {}).get('DNSName', '').rstrip('.')
-        return 'https://' + dns if dns else ''
-    except Exception:
-        return ''
+        r = subprocess.run([ts_exe(), 'status', '--json'], capture_output=True, text=True, timeout=10, creationflags=NOWIN)
+        st = json.loads(r.stdout)
+        TS['state'] = st.get('BackendState', '?')
+        TS['dns'] = st.get('Self', {}).get('DNSName', '').rstrip('.')
+        TS['login_url'] = st.get('AuthURL', '') or ''
+    except Exception as e:
+        TS['state'] = 'sem tailscale'; TS['msg'] = str(e)[:200]
+
+def ts_serve():
+    """Publica o Tau no endereço HTTPS seguro do Tailscale (só os seus aparelhos acessam)."""
+    try:
+        r = subprocess.run([ts_exe(), 'serve', '--bg', str(CFG['port'])], capture_output=True, text=True, timeout=25, creationflags=NOWIN)
+        out = (r.stdout or '') + (r.stderr or '')
+    except subprocess.TimeoutExpired as e:
+        out = ((e.stdout or b'').decode(errors='ignore') if isinstance(e.stdout, bytes) else (e.stdout or '')) + ((e.stderr or b'').decode(errors='ignore') if isinstance(e.stderr, bytes) else (e.stderr or ''))
+    except Exception as e:
+        out = str(e)
+    urls = re.findall(r'https://login\.tailscale\.com/\S+', out)
+    if urls: TS['https_url'] = urls[0]; TS['serve'] = False
+    elif 'https://' in out and 'ts.net' in out: TS['serve'] = True; TS['https_url'] = ''
+    TS['msg'] = out.strip()[-400:]
+    log('tailscale serve:', TS['msg'][:200])
+
+def tailscale_loop():
+    while True:
+        ts_status()
+        if TS['state'] == 'Running' and not TS['serve']: ts_serve()
+        time.sleep(30 if not TS['serve'] else 600)
+
+def tailscale_url():
+    return 'https://' + TS['dns'] if TS['dns'] else ''
+
+RAW = 'https://raw.githubusercontent.com/willianbritolisboa/willianbritolisboa.github.io/main/tau/pc/tau_server.py'
+def self_update():
+    if os.environ.get('TAU_NO_UPDATE'): return
+    try:
+        r = requests.get(RAW, timeout=20)
+        if r.ok and 'Servidor do Tau' in r.text:
+            cur = Path(__file__).read_text(encoding='utf-8')
+            if r.text.replace('\r', '').strip() != cur.replace('\r', '').strip():
+                Path(__file__).write_text(r.text, encoding='utf-8'); log('Tau atualizado pelo GitHub, reiniciando...')
+                os.execv(sys.executable, [sys.executable] + sys.argv)
+    except Exception as e:
+        log('atualização falhou:', e)
+
+def update_loop():
+    while True:
+        time.sleep(6 * 3600); self_update()
 
 APP_URL = 'https://willianbritolisboa.github.io/tau/'
 
@@ -265,21 +313,30 @@ APP_URL = 'https://willianbritolisboa.github.io/tau/'
 def pair(req: Request):
     if req.client.host not in ('127.0.0.1', '::1', 'localhost'): raise HTTPException(403, 'só no próprio PC')
     import urllib.parse, qrcode, qrcode.image.svg, io
-    ts = tailscale_url()
-    link = APP_URL + '?' + urllib.parse.urlencode({'srv': ts, 'key': CFG['token']})
-    buf = io.BytesIO(); qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, box_size=14).save(buf)
-    svg = buf.getvalue().decode()
-    warn = '' if ts else '<p style="color:#ffb35c">⚠️ O Tailscale ainda não está conectado neste PC. Entre no Tailscale e rode <b>tailscale serve --bg 8765</b>, depois atualize esta página.</p>'
-    return f"""<!doctype html><meta charset=utf-8><title>Parear o Tau</title>
-<body style="font-family:Segoe UI,sans-serif;background:#141436;color:#fff;text-align:center;padding:30px">
-<h1>Parear o Tau com o iPad</h1>{warn}
-<p>1. No iPad, abra o <b>Tailscale</b> e entre com a mesma conta deste PC.<br>
-2. Aponte a <b>câmera do iPad</b> para o código abaixo e toque no link (abre no Safari).<br>
-3. No Safari: <b>Compartilhar → Adicionar à Tela de Início</b>. Pronto!</p>
-<div style="background:#fff;display:inline-block;padding:18px;border-radius:18px">{svg}</div>
-<p style="opacity:.6;font-size:13px">Servidor: {ts or '(sem Tailscale)'} · não compartilhe este código: ele dá acesso ao cérebro do Tau.</p></body>"""
+    ts_status()
+    if TS['state'] == 'Running' and not TS['serve']: ts_serve()
+    ok = lambda b: '✅' if b else '⏳'
+    claude_ok = bool(find_claude())
+    steps = f"""<li>{ok(claude_ok)} Claude Code instalado {'' if claude_ok else '(rode: claude auth login)'}</li>
+<li>{ok(TS['state']=='Running')} Tailscale conectado neste PC {'' if TS['state']=='Running' else '— <a href="'+TS['login_url']+'" target=_blank>clique aqui para entrar</a>' if TS['login_url'] else '— abra o Tailscale (ícone perto do relógio) e clique em <b>Log in</b>'}</li>
+<li>{ok(TS['serve'])} Endereço seguro (HTTPS) ativo {'' if TS['serve'] else ('— <a href="'+TS['https_url']+'" target=_blank><b>clique aqui e ative</b></a>, depois atualize esta página' if TS['https_url'] else '— aguardando o Tailscale')}</li>"""
+    qr = ''
+    if TS['serve']:
+        link = APP_URL + '?' + urllib.parse.urlencode({'srv': tailscale_url(), 'key': CFG['token']})
+        buf = io.BytesIO(); qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, box_size=14).save(buf)
+        qr = '<div style="background:#fff;display:inline-block;padding:18px;border-radius:18px">' + buf.getvalue().decode() + '</div>'
+    return f"""<!doctype html><meta charset=utf-8><title>Parear o Tau</title><meta http-equiv=refresh content=20>
+<body style="font-family:Segoe UI,sans-serif;background:#141436;color:#fff;text-align:center;padding:24px">
+<h1>Parear o Tau com o iPad</h1>
+<ol style="display:inline-block;text-align:left;font-size:18px;line-height:1.9">{steps}</ol>
+<p>No iPad: instale o app <b>Tailscale</b> e entre com a <b>mesma conta</b>.<br>Depois aponte a <b>câmera do iPad</b> para o código e toque no link → no Safari: <b>Compartilhar → Adicionar à Tela de Início</b>.</p>
+{qr or '<p style="opacity:.7">(o QR code aparece aqui quando os 3 itens estiverem ✅ — a página atualiza sozinha)</p>'}
+<p style="opacity:.55;font-size:13px">Servidor: {tailscale_url() or '—'} · estado do Tailscale: {TS['state']} · não compartilhe este código.</p></body>"""
 
 if __name__ == '__main__':
     log('Tau iniciando na porta', CFG['port'])
+    self_update()
     threading.Thread(target=lambda: (time.sleep(2), whisper()), daemon=True).start()
+    threading.Thread(target=tailscale_loop, daemon=True).start()
+    threading.Thread(target=update_loop, daemon=True).start()
     uvicorn.run(app, host='127.0.0.1', port=int(CFG['port']), log_level='warning')
