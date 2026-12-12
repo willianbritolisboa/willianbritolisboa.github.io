@@ -193,17 +193,76 @@ def think(text, lang=None, ctx=None):
 _WHISPER = None
 _WLOCK = threading.Lock()
 
+def _cuda_dirs():
+    """Põe na busca de DLLs as bibliotecas CUDA instaladas pelo pip (nvidia-cublas/cudnn)."""
+    if os.name != 'nt': return
+    try:
+        import site
+        for sp in site.getsitepackages() + [site.getusersitepackages()]:
+            for bdir in glob.glob(os.path.join(sp, 'nvidia', '*', 'bin')):
+                try: os.add_dll_directory(bdir)
+                except Exception: pass
+                os.environ['PATH'] = bdir + os.pathsep + os.environ.get('PATH', '')
+    except Exception:
+        traceback.print_exc()
+
+def _try_gpu():
+    from faster_whisper import WhisperModel
+    import numpy as np
+    _cuda_dirs()
+    m = WhisperModel(CFG['whisper_model'], device='cuda', compute_type='float16')
+    segs, _ = m.transcribe(np.zeros(16000, dtype=np.float32), beam_size=1, language='pt')
+    list(segs)  # força carregar cublas/cudnn agora
+    return m
+
+def _cpu():
+    from faster_whisper import WhisperModel
+    return WhisperModel(CFG['whisper_model'], device='cpu', compute_type='int8')
+
+WHISPER_DEV = {'dev': '?'}
 def whisper():
     global _WHISPER
     with _WLOCK:
         if _WHISPER is None:
-            from faster_whisper import WhisperModel
             try:
-                _WHISPER = WhisperModel(CFG['whisper_model'], device='cuda', compute_type='float16'); log('whisper: GPU')
+                _WHISPER = _try_gpu(); WHISPER_DEV['dev'] = 'gpu'; log('whisper: GPU (testada)')
             except Exception as e:
-                log('whisper GPU indisponível, usando CPU:', str(e)[:120])
-                _WHISPER = WhisperModel(CFG['whisper_model'], device='cpu', compute_type='int8')
+                log('whisper: GPU indisponível (%s), usando o processador' % str(e)[:120])
+                _WHISPER = _cpu(); WHISPER_DEV['dev'] = 'cpu'
+                threading.Thread(target=gpu_libs_install, daemon=True).start()
         return _WHISPER
+
+def whisper_cpu_now():
+    global _WHISPER
+    with _WLOCK:
+        if WHISPER_DEV['dev'] != 'cpu':
+            log('whisper: trocando para o processador'); _WHISPER = _cpu(); WHISPER_DEV['dev'] = 'cpu'
+            threading.Thread(target=gpu_libs_install, daemon=True).start()
+        return _WHISPER
+
+_GPU_INSTALL = threading.Lock()
+def gpu_libs_install():
+    """Baixa as bibliotecas CUDA (cuBLAS 12 + cuDNN 9) em segundo plano e volta para a placa de vídeo."""
+    global _WHISPER
+    if os.name != 'nt' or CFG.get('gpu_libs_tried') or not _GPU_INSTALL.acquire(blocking=False): return
+    try:
+        try:
+            r = subprocess.run(['nvidia-smi'], capture_output=True, timeout=10, creationflags=NOWIN)
+            if r.returncode != 0: return
+        except Exception:
+            return
+        log('whisper: instalando bibliotecas da placa de vídeo (cuBLAS/cuDNN, ~1 GB, em segundo plano)...')
+        r = subprocess.run([venv_python(), '-m', 'pip', 'install', '-q', 'nvidia-cublas-cu12', 'nvidia-cudnn-cu12==9.*'], capture_output=True, text=True, timeout=3600, creationflags=NOWIN)
+        CFG['gpu_libs_tried'] = True; CFG_PATH.write_text(json.dumps(CFG, indent=2, ensure_ascii=False), encoding='utf-8')
+        log('whisper: pip cuda', r.returncode, (r.stderr or '')[-200:])
+        if r.returncode == 0:
+            m = _try_gpu()
+            with _WLOCK: _WHISPER = m; WHISPER_DEV['dev'] = 'gpu'
+            log('whisper: voltou para a GPU 🚀')
+    except Exception as e:
+        log('whisper: GPU continua indisponível:', str(e)[:150])
+    finally:
+        _GPU_INSTALL.release()
 
 def load_audio(path):
     """Abre m4a/webm/wav e devolve áudio mono 16 kHz (float32), sem depender da versão do PyAV."""
@@ -225,8 +284,14 @@ def transcribe(path):
     m = whisper()
     path = load_audio(path)
     if len(path) < 16000 * 0.3: return '', 'pt'
-    segs, info = m.transcribe(path, beam_size=1, vad_filter=True)
-    segs = list(segs)
+    try:
+        segs, info = m.transcribe(path, beam_size=1, vad_filter=True)
+        segs = list(segs)
+    except RuntimeError as e:
+        if not re.search(r'cublas|cudnn|cuda|CUDA', str(e)): raise
+        m = whisper_cpu_now()
+        segs, info = m.transcribe(path, beam_size=1, vad_filter=True)
+        segs = list(segs)
     probs = dict(getattr(info, 'all_language_probs', None) or [])
     pt, es = probs.get('pt', 0), probs.get('es', 0)
     lang = 'es' if es > pt else 'pt'
@@ -395,7 +460,7 @@ def pet_open(req: Request):
 
 def write_status():
     try:
-        st = dict(TS); st['exe'] = ts_exe(); st['claude'] = bool(find_claude()); st['claude_err'] = CLAUDE_ERR['msg']; st['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        st = dict(TS); st['exe'] = ts_exe(); st['claude'] = bool(find_claude()); st['claude_err'] = CLAUDE_ERR['msg']; st['whisper'] = WHISPER_DEV['dev']; st['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
         Path(_ERR_DIR, 'status.json').write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding='utf-8')
     except Exception:
         traceback.print_exc()
