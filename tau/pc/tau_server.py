@@ -464,6 +464,23 @@ def pet_loop():
             traceback.print_exc()
         time.sleep(15 * 60)
 
+def claude_status():
+    exe = find_claude()
+    if not exe: return None
+    try:
+        env = dict(os.environ); env.pop('ANTHROPIC_API_KEY', None)
+        r = subprocess.run([exe, 'auth', 'status'], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30, env=env, creationflags=NOWIN)
+        return json.loads(r.stdout[r.stdout.index('{'):])
+    except Exception:
+        return None
+
+def claude_boot_check():
+    time.sleep(8); st = claude_status()
+    if st is not None:
+        log('claude: loggedIn=%s método=%s' % (st.get('loggedIn'), st.get('authMethod')))
+        CLAUDE_ERR['logged'] = bool(st.get('loggedIn'))
+        if not st.get('loggedIn'): claude_login()
+
 @app.post('/claude/login')
 def claude_login_ep(req: Request):
     check(req); return {'ok': claude_login(force=True)}
@@ -558,6 +575,7 @@ if __name__ == '__main__':
     threading.Thread(target=tailscale_loop, daemon=True).start()
     threading.Thread(target=update_loop, daemon=True).start()
     threading.Thread(target=pet_loop, daemon=True).start()
+    threading.Thread(target=claude_boot_check, daemon=True).start()
     import socket
     for _ in range(60):
         try:
