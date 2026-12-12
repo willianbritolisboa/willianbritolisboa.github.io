@@ -120,6 +120,19 @@ PROMPT_FILE = DATA / 'tau_prompt.txt'
 PROMPT_FILE.write_text(TAU_PROMPT, encoding='utf-8')
 
 CLAUDE_ERR = {'msg': '', 't': 0}
+_LOGIN = {'t': 0}
+
+def claude_login(force=False):
+    """Abre uma janela com 'claude auth login': o navegador abre e o Willian só clica em Autorizar."""
+    if os.name != 'nt': return False
+    if not force and time.time() - _LOGIN['t'] < 1800: return False
+    exe = find_claude()
+    if not exe: return False
+    _LOGIN['t'] = time.time(); log('claude: abrindo a janela de login (plano Pro)')
+    env = dict(os.environ); env.pop('ANTHROPIC_API_KEY', None)
+    cmd = 'title Login do Claude para o Tau && echo. && echo  O navegador vai abrir: entre na sua conta Claude e clique em Autorizar. && echo. && "%s" auth login --claudeai && echo. && echo  Pronto! Pode fechar esta janela. && timeout /t 15' % exe
+    subprocess.Popen(['cmd', '/c', cmd], env=env, cwd=str(DATA), creationflags=0x00000010)  # CREATE_NEW_CONSOLE
+    return True
 
 def brain_claude(prompt):
     exe = find_claude()
@@ -135,6 +148,7 @@ def brain_claude(prompt):
     if out is None: raise RuntimeError('rc=%s %s' % (r.returncode, (r.stderr or r.stdout)[:300]))
     if out.get('is_error') or r.returncode != 0:
         CLAUDE_ERR['msg'] = str(out.get('result'))[:300]; CLAUDE_ERR['t'] = time.time()
+        if re.search(r'not logged in|/login|authentication', CLAUDE_ERR['msg'], re.I): claude_login()
         raise RuntimeError('rc=%s %s' % (r.returncode, CLAUDE_ERR['msg']))
     CLAUDE_ERR['msg'] = ''
     if out.get('is_error'): raise RuntimeError(str(out.get('result'))[:300])
@@ -449,6 +463,10 @@ def pet_loop():
         except Exception:
             traceback.print_exc()
         time.sleep(15 * 60)
+
+@app.post('/claude/login')
+def claude_login_ep(req: Request):
+    check(req); return {'ok': claude_login(force=True)}
 
 @app.post('/pet/close')
 def pet_close(req: Request):
