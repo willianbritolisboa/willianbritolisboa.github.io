@@ -6,7 +6,10 @@ Servidor do Tau (roda no PC do Willian).
 - /talk  (áudio)     : voz -> Whisper (pt/es) -> resposta do Tau
 Cérebros, em ordem: Claude (claude -p, plano Pro) -> Ollama (local) -> Gemini (opcional) -> respostas simples.
 """
-import json, os, re, shutil, subprocess, sys, tempfile, threading, time, secrets, glob
+import json, os, re, shutil, subprocess, sys, tempfile, threading, time, secrets, glob, traceback
+_ERR_DIR = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser('~')), 'Tau'); os.makedirs(_ERR_DIR, exist_ok=True)
+if sys.stderr is None or sys.stdout is None or os.environ.get('TAU_ERRLOG'):
+    _ef = open(os.path.join(_ERR_DIR, 'tau_err.log'), 'a', encoding='utf-8', buffering=1); sys.stderr = _ef; sys.stdout = _ef
 from pathlib import Path
 import requests
 from fastapi import FastAPI, Request, UploadFile, File, Form, HTTPException
@@ -258,7 +261,7 @@ def ts_exe():
 
 def ts_status():
     try:
-        r = subprocess.run([ts_exe(), 'status', '--json'], capture_output=True, text=True, timeout=10, creationflags=NOWIN)
+        r = subprocess.run([ts_exe(), 'status', '--json'], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10, creationflags=NOWIN)
         st = json.loads(r.stdout)
         TS['state'] = st.get('BackendState', '?')
         TS['dns'] = st.get('Self', {}).get('DNSName', '').rstrip('.')
@@ -269,7 +272,7 @@ def ts_status():
 def ts_serve():
     """Publica o Tau no endereço HTTPS seguro do Tailscale (só os seus aparelhos acessam)."""
     try:
-        r = subprocess.run([ts_exe(), 'serve', '--bg', str(CFG['port'])], capture_output=True, text=True, timeout=25, creationflags=NOWIN)
+        r = subprocess.run([ts_exe(), 'serve', '--bg', str(CFG['port'])], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=25, creationflags=NOWIN)
         out = (r.stdout or '') + (r.stderr or '')
     except subprocess.TimeoutExpired as e:
         out = ((e.stdout or b'').decode(errors='ignore') if isinstance(e.stdout, bytes) else (e.stdout or '')) + ((e.stderr or b'').decode(errors='ignore') if isinstance(e.stderr, bytes) else (e.stderr or ''))
@@ -281,11 +284,24 @@ def ts_serve():
     TS['msg'] = out.strip()[-400:]
     log('tailscale serve:', TS['msg'][:200])
 
+def write_status():
+    try:
+        st = dict(TS); st['exe'] = ts_exe(); st['claude'] = bool(find_claude()); st['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        Path(_ERR_DIR, 'status.json').write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding='utf-8')
+    except Exception:
+        traceback.print_exc()
+
 def tailscale_loop():
+    last = None
     while True:
-        ts_status()
-        if TS['state'] == 'Running' and not TS['serve']: ts_serve()
-        time.sleep(30 if not TS['serve'] else 600)
+        try:
+            ts_status()
+            if TS['state'] != last: log('tailscale estado:', TS['state'], TS['msg'][:150] if TS['state'] != 'Running' else TS['dns']); last = TS['state']
+            if TS['state'] == 'Running' and not TS['serve']: ts_serve()
+        except Exception:
+            traceback.print_exc()
+        write_status()
+        time.sleep(30 if not TS['serve'] else 300)
 
 def tailscale_url():
     return 'https://' + TS['dns'] if TS['dns'] else ''
@@ -305,7 +321,7 @@ def self_update():
 
 def update_loop():
     while True:
-        time.sleep(6 * 3600); self_update()
+        time.sleep(15 * 60); self_update()
 
 APP_URL = 'https://willianbritolisboa.github.io/tau/'
 
