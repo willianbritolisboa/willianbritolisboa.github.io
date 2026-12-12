@@ -119,6 +119,8 @@ def find_claude():
 PROMPT_FILE = DATA / 'tau_prompt.txt'
 PROMPT_FILE.write_text(TAU_PROMPT, encoding='utf-8')
 
+CLAUDE_ERR = {'msg': '', 't': 0}
+
 def brain_claude(prompt):
     exe = find_claude()
     if not exe: raise RuntimeError('claude não encontrado')
@@ -128,8 +130,13 @@ def brain_claude(prompt):
     env = dict(os.environ); env.pop('ANTHROPIC_API_KEY', None)
     flags = 0x08000000 if os.name == 'nt' else 0  # CREATE_NO_WINDOW
     r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding='utf-8', timeout=60, env=env, cwd=str(DATA), creationflags=flags)
-    if r.returncode != 0: raise RuntimeError((r.stderr or r.stdout)[:300])
-    out = json.loads(r.stdout)
+    try: out = json.loads(r.stdout)
+    except Exception: out = None
+    if out is None: raise RuntimeError('rc=%s %s' % (r.returncode, (r.stderr or r.stdout)[:300]))
+    if out.get('is_error') or r.returncode != 0:
+        CLAUDE_ERR['msg'] = str(out.get('result'))[:300]; CLAUDE_ERR['t'] = time.time()
+        raise RuntimeError('rc=%s %s' % (r.returncode, CLAUDE_ERR['msg']))
+    CLAUDE_ERR['msg'] = ''
     if out.get('is_error'): raise RuntimeError(str(out.get('result'))[:300])
     d = parse_json(out.get('result', ''))
     if not d: raise RuntimeError('resposta sem JSON')
@@ -388,7 +395,7 @@ def pet_open(req: Request):
 
 def write_status():
     try:
-        st = dict(TS); st['exe'] = ts_exe(); st['claude'] = bool(find_claude()); st['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        st = dict(TS); st['exe'] = ts_exe(); st['claude'] = bool(find_claude()); st['claude_err'] = CLAUDE_ERR['msg']; st['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
         Path(_ERR_DIR, 'status.json').write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding='utf-8')
     except Exception:
         traceback.print_exc()
