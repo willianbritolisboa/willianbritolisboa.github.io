@@ -494,8 +494,17 @@ def self_update():
         log('atualização falhou:', e)
 
 def update_loop():
+    """A cada 30 s: se o arquivo do servidor mudou no disco, reinicia. A cada 15 min: confere o GitHub."""
+    me = Path(__file__); m0 = me.stat().st_mtime; n = 0
     while True:
-        time.sleep(15 * 60); self_update()
+        time.sleep(30); n += 1
+        try:
+            if me.stat().st_mtime != m0:
+                log('Tau: arquivo novo no disco, reiniciando...'); time.sleep(1)
+                os.execv(sys.executable, [sys.executable] + sys.argv)
+        except Exception:
+            traceback.print_exc()
+        if n % 30 == 0: self_update()
 
 APP_URL = 'https://willianbritolisboa.github.io/tau/'
 
