@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 from fastapi import FastAPI, Request, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 import uvicorn
 
 BASE = Path(__file__).resolve().parent
@@ -249,6 +249,35 @@ async def talk(req: Request, audio: UploadFile = File(...), wake: str = Form('0'
     except Exception: c = None
     d = think(text, lang, c); d['heard'] = text
     return d
+
+def tailscale_url():
+    exe = shutil.which('tailscale') or r'C:\Program Files\Tailscale\tailscale.exe'
+    try:
+        r = subprocess.run([exe, 'status', '--json'], capture_output=True, text=True, timeout=8, creationflags=(0x08000000 if os.name == 'nt' else 0))
+        dns = json.loads(r.stdout).get('Self', {}).get('DNSName', '').rstrip('.')
+        return 'https://' + dns if dns else ''
+    except Exception:
+        return ''
+
+APP_URL = 'https://willianbritolisboa.github.io/tau/'
+
+@app.get('/pair', response_class=HTMLResponse)
+def pair(req: Request):
+    if req.client.host not in ('127.0.0.1', '::1', 'localhost'): raise HTTPException(403, 'só no próprio PC')
+    import urllib.parse, qrcode, qrcode.image.svg, io
+    ts = tailscale_url()
+    link = APP_URL + '?' + urllib.parse.urlencode({'srv': ts, 'key': CFG['token']})
+    buf = io.BytesIO(); qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, box_size=14).save(buf)
+    svg = buf.getvalue().decode()
+    warn = '' if ts else '<p style="color:#ffb35c">⚠️ O Tailscale ainda não está conectado neste PC. Entre no Tailscale e rode <b>tailscale serve --bg 8765</b>, depois atualize esta página.</p>'
+    return f"""<!doctype html><meta charset=utf-8><title>Parear o Tau</title>
+<body style="font-family:Segoe UI,sans-serif;background:#141436;color:#fff;text-align:center;padding:30px">
+<h1>Parear o Tau com o iPad</h1>{warn}
+<p>1. No iPad, abra o <b>Tailscale</b> e entre com a mesma conta deste PC.<br>
+2. Aponte a <b>câmera do iPad</b> para o código abaixo e toque no link (abre no Safari).<br>
+3. No Safari: <b>Compartilhar → Adicionar à Tela de Início</b>. Pronto!</p>
+<div style="background:#fff;display:inline-block;padding:18px;border-radius:18px">{svg}</div>
+<p style="opacity:.6;font-size:13px">Servidor: {ts or '(sem Tailscale)'} · não compartilhe este código: ele dá acesso ao cérebro do Tau.</p></body>"""
 
 if __name__ == '__main__':
     log('Tau iniciando na porta', CFG['port'])

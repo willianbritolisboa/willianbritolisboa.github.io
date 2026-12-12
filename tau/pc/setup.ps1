@@ -19,7 +19,7 @@ Step '2/6 Bibliotecas do Tau (FastAPI + Whisper)'
 if (-not (Test-Path "$App\venv\Scripts\python.exe")) { & $Py -m venv "$App\venv" }
 $VPy = "$App\venv\Scripts\python.exe"
 & $VPy -m pip install --upgrade pip -q
-& $VPy -m pip install -q fastapi "uvicorn[standard]" python-multipart requests faster-whisper
+& $VPy -m pip install -q fastapi "uvicorn[standard]" python-multipart requests faster-whisper qrcode
 Write-Host 'Baixando o modelo de voz (Whisper small, ~500 MB)...'
 & $VPy -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); print('Whisper OK')"
 
@@ -46,4 +46,8 @@ Start-Sleep 6
 $cfg = Get-Content "$App\config.json" | ConvertFrom-Json
 try { $h = Invoke-RestMethod "http://127.0.0.1:$($cfg.port)/health" -Headers @{ 'x-tau-key' = $cfg.token } -TimeoutSec 10; Write-Host "Servidor OK: $($h | ConvertTo-Json -Compress)" -ForegroundColor Green } catch { Write-Host "Servidor ainda iniciando: $_" -ForegroundColor Yellow }
 Write-Host ''
-Write-Host 'PRONTO. Proximos passos: claude auth login  |  tailscale up  |  tailscale serve --bg 8765' -ForegroundColor Green
+Write-Host 'PRONTO! Agora faca, nesta ordem:' -ForegroundColor Green
+Write-Host '  1) claude auth login            (entre com sua conta Claude Pro no navegador)' -ForegroundColor Green
+Write-Host '  2) Abra o Tailscale (icone perto do relogio) e clique em Log in' -ForegroundColor Green
+Write-Host '  3) tailscale serve --bg 8765    (se aparecer um link para ativar HTTPS, abra e ative)' -ForegroundColor Green
+Write-Host '  4) start http://127.0.0.1:8765/pair   (mostra o QR code para o iPad)' -ForegroundColor Green
