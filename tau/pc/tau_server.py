@@ -284,6 +284,17 @@ def ts_serve():
     TS['msg'] = out.strip()[-400:]
     log('tailscale serve:', TS['msg'][:200])
 
+def desktop_shortcut():
+    if os.name != 'nt': return
+    try:
+        for d in [Path(os.environ.get('USERPROFILE', '~')) / 'Desktop', Path(os.environ.get('USERPROFILE', '~')) / 'OneDrive' / 'Desktop', Path(os.environ.get('USERPROFILE', '~')) / 'OneDrive' / 'Área de Trabalho']:
+            if d.is_dir():
+                f = d / 'Parear Tau.url'
+                if not f.exists(): f.write_text('[InternetShortcut]\nURL=http://127.0.0.1:%s/pair\n' % CFG['port'], encoding='utf-8'); log('atalho criado em', d)
+                break
+    except Exception:
+        traceback.print_exc()
+
 def write_status():
     try:
         st = dict(TS); st['exe'] = ts_exe(); st['claude'] = bool(find_claude()); st['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
@@ -327,7 +338,7 @@ APP_URL = 'https://willianbritolisboa.github.io/tau/'
 
 @app.get('/pair', response_class=HTMLResponse)
 def pair(req: Request):
-    if req.client.host not in ('127.0.0.1', '::1', 'localhost'): raise HTTPException(403, 'só no próprio PC')
+    if req.client.host not in ('127.0.0.1', '::1', 'localhost') or any(h.lower().startswith('tailscale-') or h.lower() == 'x-forwarded-for' for h in req.headers.keys()): raise HTTPException(403, 'só no próprio PC')
     import urllib.parse, qrcode, qrcode.image.svg, io
     ts_status()
     if TS['state'] == 'Running' and not TS['serve']: ts_serve()
@@ -353,6 +364,7 @@ if __name__ == '__main__':
     log('Tau iniciando na porta', CFG['port'])
     self_update()
     threading.Thread(target=lambda: (time.sleep(2), whisper()), daemon=True).start()
+    desktop_shortcut()
     threading.Thread(target=tailscale_loop, daemon=True).start()
     threading.Thread(target=update_loop, daemon=True).start()
     uvicorn.run(app, host='127.0.0.1', port=int(CFG['port']), log_level='warning')
