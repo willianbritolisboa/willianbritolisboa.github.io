@@ -6,6 +6,7 @@ Servidor do Tau (roda no PC do Willian).
 - /talk  (áudio)     : voz -> Whisper (pt/es) -> resposta do Tau
 Cérebros, em ordem: Claude (claude -p, plano Pro) -> Ollama (local) -> Gemini (opcional) -> respostas simples.
 """
+TAU_VERSION = 12
 import json, os, re, shutil, subprocess, sys, tempfile, threading, time, secrets, glob, traceback
 _ERR_DIR = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser('~')), 'Tau'); os.makedirs(_ERR_DIR, exist_ok=True)
 if sys.stderr is None or sys.stdout is None or os.environ.get('TAU_ERRLOG'):
@@ -520,9 +521,9 @@ def self_update():
     if os.environ.get('TAU_NO_UPDATE'): return
     try:
         r = requests.get(RAW, timeout=20)
-        if r.ok and 'Servidor do Tau' in r.text:
-            cur = Path(__file__).read_text(encoding='utf-8')
-            if r.text.replace('\r', '').strip() != cur.replace('\r', '').strip():
+        m = re.search(r'^TAU_VERSION = (\d+)', r.text or '', re.M)
+        if r.ok and 'Servidor do Tau' in r.text and m and int(m.group(1)) > TAU_VERSION:
+            if True:
                 Path(__file__).write_text(r.text, encoding='utf-8'); log('Tau atualizado pelo GitHub, reiniciando...')
                 os.execv(sys.executable, [sys.executable] + sys.argv)
     except Exception as e:
