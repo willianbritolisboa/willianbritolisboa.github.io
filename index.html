@@ -439,7 +439,7 @@ footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:ce
     <div>
       <h2 id="t-liv"><span lang="pt">Autor de 13 livros sobre o Paraguai</span><span lang="es">Autor de 13 libros sobre Paraguay</span></h2>
       <p style="margin-top:16px;font-size:18px"><span lang="pt">Escrevo para quem faz negócios entre os dois países. Em destaque, os livros sobre produção, importação e investimento: o regime de Maquila, o RTU e o Paraguai 360°. Também mantenho o <b>@portalcompradores</b>, sobre compras e suprimentos no Brasil e no Paraguai.</span><span lang="es">Escribo para quienes hacen negocios entre los dos países. En destaque, los libros sobre producción, importación e inversión: el régimen de Maquila, el RTU y Paraguay 360°. También mantengo <b>@portalcompradores</b>, sobre compras y abastecimiento en Brasil y Paraguay.</span></p>
-      <p><a href="https://www.amazon.com.br/stores/author/B0G36DRG5L/allbooks"><span lang="pt">Ver os 13 livros na Amazon</span><span lang="es">Ver los 13 libros en Amazon</span></a> · <a href="https://linktr.ee/wa.brito">Linktree</a> · <a href="https://www.instagram.com/portalcompradores/">Instagram @portalcompradores</a></p>
+      <p><a href="livros/"><b lang="pt">Ver todos os livros</b><b lang="es">Ver todos los libros</b></a> · <a href="https://www.amazon.com.br/stores/author/B0G36DRG5L/allbooks"><span lang="pt">Ver os 13 livros na Amazon</span><span lang="es">Ver los 13 libros en Amazon</span></a> · <a href="https://linktr.ee/wa.brito">Linktree</a> · <a href="https://www.instagram.com/portalcompradores/">Instagram @portalcompradores</a></p>
     </div>
     <div class="shelf" id="shelf"></div>
   </div>
@@ -532,7 +532,8 @@ const books=["Paraguai 360°: O Guia Definitivo para Empreendedores Brasileiros"
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const feat=[12,3,2,0];
 const dp={12:"B0H9BMXJQ8"};
-shelf.innerHTML=feat.map(i=>[books[i],i]).map(([t,i])=>`<a href="${dp[i]?'https://www.amazon.com.br/dp/'+dp[i]:'https://www.amazon.com.br/stores/author/B0G36DRG5L/allbooks'}" title="${esc(t)}"><img src="img/livro${i}.jpg" alt="${esc(t)}" loading="lazy" width="200" height="300"></a>`).join('');
+const pg={0:'paraguai-360',2:'rtu-na-pratica',3:'maquila-no-paraguai'};
+shelf.innerHTML=feat.map(i=>[books[i],i]).map(([t,i])=>`<a href="${pg[i]?'livros/'+pg[i]+'/':dp[i]?'https://www.amazon.com.br/dp/'+dp[i]:'https://www.amazon.com.br/stores/author/B0G36DRG5L/allbooks'}" title="${esc(t)}"><img src="img/livro${i}.jpg" alt="${esc(t)}" loading="lazy" width="200" height="300"></a>`).join('');
 
 const jobs=[...document.querySelectorAll('.job')];
 const py=document.getElementById('pYear'),pp=document.getElementById('pPlace'),ps=document.getElementById('pSector'),pb=document.getElementById('pBar');

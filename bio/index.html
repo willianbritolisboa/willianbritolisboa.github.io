@@ -217,7 +217,7 @@ footer{padding:26px max(5vw,16px);text-align:center;color:var(--soft);font-size:
 <section class="band alt" id="obras" aria-labelledby="t-obras">
   <div class="wrap">
     <h2 id="t-obras"><span lang="pt">Obras</span><span lang="es">Obras</span></h2>
-    <p style="max-width:70ch;font-size:18px"><span lang="pt">Livros publicados de forma independente, em português, sobre o Paraguai e a relação entre os dois países. Cada capa leva à página do livro na Amazon.</span><span lang="es">Libros publicados de forma independiente, en portugués, sobre Paraguay y la relación entre los dos países. Cada portada lleva a la página del libro en Amazon.</span></p>
+    <p style="max-width:70ch;font-size:18px"><span lang="pt">Livros publicados de forma independente, em português, sobre o Paraguai e a relação entre os dois países. Cada capa leva à página do livro. <a href="../livros/">Ver a vitrine completa</a>.</span><span lang="es">Libros publicados de forma independiente, en portugués, sobre Paraguay y la relación entre los dos países. Cada portada lleva a la página del libro. <a href="../livros/">Ver todos los libros</a>.</span></p>
     <div id="shelves"></div>
   </div>
 </section>
@@ -331,6 +331,7 @@ footer{padding:26px max(5vw,16px);text-align:center;color:var(--soft);font-size:
 <script>
 {
   const ASIN={0: "B0G2TPSRZ2", 1: "B0G33HRLPB", 2: "B0FZDVRPLV", 3: "B0HQ5KFPGQ", 4: "B0HQ2DZ365", 5: "B0HFFYZRYV", 6: "B0GY2KBDPV", 7: "B0GXCDX7BD", 8: "B0GCMKCS9B", 9: "B0G4T2YSMB", 10: "B0G3HN73K3", 11: "B0G369BB23", 12: "B0H9BMXJQ8"};
+  const PG={0:'paraguai-360',2:'rtu-na-pratica',3:'maquila-no-paraguai'};
   const groups=[
     {pt:'Negócios e investimento',es:'Negocios e inversión',npt:'Guias práticos para quem produz, importa ou investe entre Brasil e Paraguai',nes:'Guías prácticas para quien produce, importa o invierte entre Brasil y Paraguay',
      items:[[0,'Paraguai 360°: O Guia Definitivo para Empreendedores Brasileiros'],[1,'A Lei Maquila do Paraguai: Guia Completo para Investidores Brasileiros'],[3,'Maquila no Paraguai: Como produzir no Paraguai e exportar sob o novo regime'],[2,'RTU na Prática: Como Importar de Maneira Legal do Paraguai para o Brasil'],[10,'RTU na Prática – Livro 2: A Fronteira'],[11,'Residência Fiscal no Paraguai: O Guia Completo para a Liberdade Financeira']]},
@@ -344,7 +345,7 @@ footer{padding:26px max(5vw,16px);text-align:center;color:var(--soft);font-size:
   const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   document.getElementById('shelves').innerHTML=groups.map(g=>`<div class="shelfgroup"><h3><span lang="pt">${g.pt}</span><span lang="es">${g.es}</span><small><span lang="pt">${g.npt}</span><span lang="es">${g.nes}</span></small></h3><div class="books">${g.items.map(([i,t])=>i===null
     ?`<div class="book"><div class="ph">Entre rios e fronteiras</div><span class="soon"><span lang="pt">Publicado · em breve</span><span lang="es">Publicado · próximamente</span></span><b>${esc(t)}</b></div>`
-    :`<a class="book" href="https://www.amazon.com.br/dp/${ASIN[i]}" rel="noopener"><img src="../img/livro${i}.jpg" alt="" loading="lazy" width="200" height="300"><b>${esc(t)}</b></a>`).join('')}</div></div>`).join('');
+    :`<a class="book" href="${PG[i]?`../livros/${PG[i]}/`:`https://www.amazon.com.br/dp/${ASIN[i]}`}" rel="noopener"><img src="../img/livro${i}.jpg" alt="" loading="lazy" width="200" height="300"><b>${esc(t)}</b></a>`).join('')}</div></div>`).join('');
   const root=document.documentElement,btn=document.getElementById('langBtn');
   const setLang=l=>{root.dataset.lang=l;root.lang=l==='es'?'es':'pt-BR';btn.textContent=l==='es'?'PT':'ES';try{localStorage.setItem('wb-lang',l)}catch(e){}};
   const auto=(location.hash==='#es'||/^es\b/i.test(navigator.language||''))?'es':'pt';let start=auto;try{start=localStorage.getItem('wb-lang')||auto}catch(e){}
