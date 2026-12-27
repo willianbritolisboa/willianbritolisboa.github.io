@@ -1,0 +1,45 @@
+name: Publicar artigo do dia (10h de Brasília)
+# Os rascunhos ficam em /fila cifrados com trava de tempo: ninguém consegue abrir antes das 10h do dia marcado.
+# O GitHub costuma atrasar horários; por isso há uma chamada por hora, e a que chegar perto das 10h espera a hora certa.
+# Para pausar tudo: crie um arquivo vazio chamado fila/PAUSAR. Para retirar um artigo: apague o arquivo da data dele.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['fila/**', '.github/publicador/**', '.github/workflows/publicar-artigos.yml']
+permissions:
+  contents: write
+concurrency:
+  group: publicar-artigos
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Esperar a hora do próximo artigo
+        id: esperar
+        run: node .github/publicador/publicar.cjs esperar
+      - name: Abrir e publicar
+        id: publicar
+        if: steps.esperar.outputs.tem == 'true'
+        run: |
+          git pull -q --rebase
+          node .github/publicador/publicar.cjs
+      - name: Salvar no site
+        if: steps.publicar.outputs.novos != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add artigos fila sitemap.xml
+          git commit -qm "Publica artigo: ${{ steps.publicar.outputs.novos }}"
+          for n in 1 2 3 4 5; do git push -q && exit 0; sleep 5; git pull -q --rebase; done; exit 1
+      - name: Conferir se está no ar
+        if: steps.publicar.outputs.novos != ''
+        run: |
+          for s in ${{ steps.publicar.outputs.novos }}; do ok=0
+            for n in $(seq 1 40); do [ "$(curl -s -o /dev/null -w '%{http_code}' "https://willianbritolisboa.github.io/artigos/$s/")" = 200 ] && ok=1 && break; sleep 15; done
+            [ $ok = 1 ] && echo "No ar: $s" || exit 1; done

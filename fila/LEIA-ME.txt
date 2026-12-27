@@ -1,0 +1,2 @@
+Fila de artigos programados. Cada arquivo está cifrado com trava de tempo e só pode ser aberto às 10h do dia indicado no nome.
+Para pausar as publicações, crie aqui um arquivo vazio chamado PAUSAR. Para cancelar um artigo, apague o arquivo da data.
