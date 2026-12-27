@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
+  # Segunda chamada: roda também logo depois da atualização diária do mapa de comércio.
+  workflow_run:
+    workflows: ['Atualizar dados do mapa de comércio']
+    types: [completed]
   push:
     branches: [main]
     paths: ['fila/**', '.github/publicador/**', '.github/workflows/publicar-artigos.yml']

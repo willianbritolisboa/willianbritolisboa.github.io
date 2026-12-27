@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Willian Brito Lisboa</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/foto.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef6f7,#08222c);--ink:light-dark(#0b1f27,#e6f1f3);--soft:light-dark(#3c5a66,#a9c4cc);--river:light-dark(#0d4a5e,#0f5269);--earth:light-dark(#c24a2c,#e8775a);--btn:#b13f23;--card:light-dark(#ffffff,#0d2d39);--line:light-dark(#cfe0e4,#1f4552);--tint:light-dark(#e2eff2,#0b2833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--earth);outline-offset:2px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,68px);font-weight:800}h2{font-size:clamp(29px,3.8vw,40px);font-weight:800;margin-bottom:14px}h3{font-size:23px;font-weight:700}
+p{margin:0 0 14px}.band{padding:clamp(32px,5vw,60px) max(5vw,16px)}.alt{background:var(--tint)}.wrap{max-width:1100px;margin:0 auto}.read{max-width:720px;margin:0 auto}
+.nav{position:sticky;top:0;z-index:20;background:var(--river);color:#fff}.nav .wrap{display:flex;align-items:center;gap:4px 18px;padding:8px max(5vw,16px);max-width:1240px}
+.nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;font-weight:500}.nav a:hover{text-decoration:underline}.nav .brand{font:800 22px "Barlow Condensed",sans-serif;margin-right:auto}
+.hero{background:var(--river);color:#fff}.crumb{font-size:16px;color:#cfe6ec;margin-bottom:18px}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:center}
+.cover{width:clamp(180px,24vw,270px);height:auto;border-radius:6px;box-shadow:0 14px 34px #0006;background:#fff}
+.sub{font:600 clamp(21px,2.4vw,27px)/1.2 "Barlow Condensed",sans-serif;margin:8px 0 16px;color:#cfe6ec}.lead{font-size:clamp(18px,1.8vw,21px);max-width:58ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;font-weight:600;text-decoration:none;background:var(--btn);color:#fff}
+.btn.w{background:#fff;color:#0d4a5e}.btn:hover{filter:brightness(1.08)}.btn.w:hover{filter:brightness(.94)}.small{font-size:16px;color:#cfe6ec;margin:14px 0 0;max-width:60ch}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.learn{margin:0;padding:0;list-style:none}.learn li{padding:11px 0;border-bottom:1px solid var(--line)}.learn li:last-child{border:0}
+.facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 26px;padding:0;list-style:none}.facts b{display:block;font:800 44px/1 "Barlow Condensed",sans-serif;color:var(--earth)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:22px 0}.note p:last-child{margin:0}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 20px}.book{text-decoration:none;display:flex;flex-direction:column;gap:10px}
+.book span{display:flex;align-items:flex-end;height:250px}.book img{max-width:100%;max-height:250px;width:auto;height:auto;border-radius:5px;box-shadow:0 6px 16px #0003}.book b{font-weight:600;font-size:17px;line-height:1.3}.book:hover b{text-decoration:underline}.book small{font-size:15px;color:var(--soft)}
+.grp{margin-top:44px}.grp h2{border-bottom:2px solid var(--earth);padding-bottom:8px;margin-bottom:20px}
+.author{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}.author img{width:96px;height:96px;border-radius:50%;object-fit:cover}.author p{margin:0}
+.read h2{margin-top:44px}.read h3{margin:26px 0 6px}.read li{margin:8px 0}.read ul,.read ol{padding-left:24px;margin:0 0 16px}
+.answer{font-size:21px;line-height:1.5}.by{color:#cfe6ec;font-size:16px;margin:16px 0 0}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px;font-size:17px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child,th:last-child{text-align:right;padding-right:0;white-space:nowrap}
+.src{font-size:16px}.src li{overflow-wrap:anywhere}footer{padding:26px max(5vw,16px);text-align:center;color:var(--soft);font-size:16px}
+@media(max-width:760px){body{font-size:17px}.top,.two{grid-template-columns:1fr}.cover{width:170px}.nav .x{display:none}.books{grid-template-columns:repeat(2,minmax(0,1fr))}.book span{height:210px}.book img{max-height:210px}}
+.vazio{min-height:calc(100vh - 150px);display:grid;align-content:center;padding:48px 16px}.vazio h1{margin-bottom:16px}.vazio p{font-size:21px}
+.abrindo .btns{display:none}.abrindo h1:after{content:"";display:block;height:6px;border-radius:3px;margin-top:26px;background:linear-gradient(90deg,var(--earth) 40%,var(--line) 0) 0/250% 100%;animation:anda 1.4s linear infinite}@keyframes anda{to{background-position:-250% 0}}@media(prefers-reduced-motion:reduce){.abrindo h1:after{animation:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Menu"><div class="wrap"><a class="brand" href="/">Willian Brito</a><a href="/artigos/">Artigos</a><a href="/livros/">Livros</a><a class="x" href="/bio/">Biografia</a></div></nav>
+<main class="vazio"><div class="read" style="width:100%" aria-live="polite"><h1 id="t">Página não encontrada</h1><p id="p">Este endereço não existe ou mudou de lugar.</p>
+<div class="btns"><a class="btn" href="/artigos/">Ver os artigos</a><a class="btn" href="/">Ir para o início</a></div></div></main>
+<script>(function(){
+var m=location.pathname.match(/^\/artigos\/([a-z0-9-]{5,90})\/?$/),T=document.getElementById('t'),P=document.getElementById('p');if(!m)return;
+var t0=T.textContent,p0=P.textContent,K='volta:'+m[1];
+var hora=function(n){var q=n.match(/^(\d{4}-\d\d-\d\d)(?:T(\d\d)(\d\d))?$/);return q?Date.parse(q[1]+'T'+(q[2]||'10')+':'+(q[3]||'00')+':00-03:00'):NaN};
+var espera=function(x){return new Promise(function(r){setTimeout(r,x)})};
+var fim=function(){T.textContent=t0;P.textContent=p0;document.body.className=''};
+(async function(){
+var r=await fetch('/fila/agenda.json',{cache:'no-cache'}),a=await r.json(),agora=Math.max(Date.now(),Date.parse(r.headers.get('date'))||0);
+var c=a.map(function(n){return{n:n,t:hora(n)}}).filter(function(x){return x.t<=agora+12e4&&x.t>agora-10*864e5}).sort(function(p,q){return q.t-p.t});if(!c.length||(await fetch('/fila/PAUSAR',{method:'HEAD',cache:'no-cache'})).ok)return;
+document.body.className='abrindo';T.textContent='Abrindo o texto…';P.textContent='Só um instante.';
+await new Promise(function(ok,er){var s=document.createElement('script');s.src='/fila/abrir.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)});
+for(var i=0;i<c.length;i++){var x=c[i],d=null;
+if(x.t>agora)await espera(x.t-agora+2500);
+for(var k=0;k<4&&!d;k++){try{d=await Fila.abre('/fila/meta/'+x.n+'.tlock');if(!d)break}catch(e){await espera(3000)}}
+if(!d||d.slug!==m[1])continue;
+var p=await Fila.abre('/fila/'+x.n+'.tlock');
+if(!p){var v=0;try{v=+sessionStorage.getItem(K)||0;sessionStorage.setItem(K,v+1)}catch(e){v=9}
+if(v<8){P.textContent='O texto acabou de sair. Esta página abre sozinha em alguns segundos.';await espera(15000);location.reload();return}break}
+if(location.pathname.slice(-1)!=='/')history.replaceState(null,'',location.pathname+'/'+location.search+location.hash);
+var h=Fila.pagina(p);document.open();document.write(h);document.close();return}
+fim()})().catch(fim)})();</script>
+</body>
+</html>

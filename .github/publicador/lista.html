@@ -47,10 +47,24 @@ table{border-collapse:collapse;width:100%;margin:8px 0 18px;font-size:17px}th,td
 <nav class="nav" aria-label="Menu"><div class="wrap"><a class="brand" href="../">Willian Brito</a><a href="../livros/">Livros</a><a href="../bio/">Biografia</a></div></nav>
 <main>
 <header class="band hero" style="background:#7f2431"><div class="wrap"><h1>Artigos sobre o Paraguai</h1><p class="lead" style="margin-top:14px">História, diplomacia, comércio, ciência e cultura, em português. Em 2027, um artigo novo por dia, às 10h.</p></div></header>
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap" id="lista">
 <!--ITENS-->
 </div></section>
 </main>
 <footer>Willian Brito Lisboa - Internacionalista, especialista em comércio e diplomacia paraguaia - Eu te ajudo a conhecer o Paraguai através da história, da ciência, do comércio e da administração.</footer>
+<script>
+/* Mostra na hora os textos que já podem ser lidos, mesmo antes de o site ser reconstruído. */
+(async function(){try{
+var L=document.getElementById('lista'),M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var q=((L.querySelector('.art small')||{}).textContent||'').match(/(\d+) de ([a-zç]+) de (\d{4})/),z=function(n){return('0'+n).slice(-2)};
+var ult=q?q[3]+'-'+z(M.indexOf(q[2])+1)+'-'+z(q[1]):'';
+var r=await fetch('../fila/agenda.json',{cache:'no-cache'}),a=await r.json(),agora=Math.max(Date.now(),Date.parse(r.headers.get('date'))||0);
+var c=a.filter(function(n){var t=Date.parse(n.slice(0,10)+'T10:00:00-03:00');return n.slice(0,10)>ult&&t<=agora&&t>agora-10*864e5}).sort();if(!c.length||(await fetch('../fila/PAUSAR',{method:'HEAD',cache:'no-cache'})).ok)return;
+await new Promise(function(ok,er){var s=document.createElement('script');s.src='../fila/abrir.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)});
+for(var i=0;i<c.length;i++){var d=null;try{d=await Fila.abre('../fila/meta/'+c[i]+'.tlock')}catch(e){}if(!d||L.querySelector('a[href="'+d.slug+'/"]'))continue;
+var x=document.createElement('a'),g=document.createElement('img'),s=document.createElement('span'),o=document.createElement('small'),b=document.createElement('b'),k=d.data.split('-');
+x.className='art';x.href=d.slug+'/';g.src=d.mini;g.alt='';g.width=640;g.height=400;o.textContent=d.area+' · '+(+k[2])+' de '+M[k[1]-1]+' de '+k[0];b.textContent=d.titulo;s.append(o,b,d.desc);x.append(g,s);L.prepend(x)}
+}catch(e){}})();
+</script>
 </body>
 </html>
